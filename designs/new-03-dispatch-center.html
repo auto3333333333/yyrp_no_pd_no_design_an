@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dispatch Center | LSPD Design Hub</title>
-<style>:root{--bg:#0c1118;--surface:#131c28;--surface2:#1a2739;--text:#eaf0f8;--muted:#93a5bd;--accent:#ff8a3d;--accent2:#38bdf8;--border:#263650;--radius:10px;--font:'Segoe UI','Hiragino Kaku Gothic ProN',sans-serif}
+<title>レーダーチャート評価 | LSPD Design Hub</title>
+<style>:root{--bg:#0c1118;--surface:#131c28;--surface2:#1a2739;--text:#eaf0f8;--muted:#93a5bd;--accent:#38bdf8;--accent2:#ff8a3d;--border:#263650;--radius:10px;--font:'Inter','Noto Sans JP',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
 a{color:var(--accent)}button,input,select{font:inherit;color:inherit}
@@ -106,231 +106,201 @@ body[data-layout="table"] th{background:var(--surface2)}
  .table-wrap{overflow-x:auto}table{min-width:680px}
  body[data-layout="editorial"] .hero h2{font-size:36px}
 }
+
+.sheet-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:14px;align-items:start}
+.score-row{display:grid;grid-template-columns:150px 1fr 52px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+.score-row:last-child{border-bottom:0}
+.score-row b{display:block}.score-row span{color:var(--muted);font-size:13px}
+.score-val{font-size:22px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:52px;height:52px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);font-size:24px;font-weight:900;cursor:pointer}
+.stepper .bar{flex:1;height:12px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.stepper .bar i{display:block;height:100%;background:var(--accent)}
+.stars{display:flex;gap:4px}.stars button{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;color:var(--border);padding:2px}
+.stars button.on{color:var(--accent)}
+.segment{display:flex;gap:6px;flex-wrap:wrap}
+.segment button{flex:1;min-width:44px;padding:11px 0;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-weight:900;cursor:pointer}
+.segment button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.avg-big{font-size:64px;font-weight:900;line-height:1}
+.grade{display:inline-block;padding:5px 16px;border-radius:999px;background:var(--accent);color:var(--bg);font-weight:900}
+textarea{width:100%;min-height:96px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;font:inherit;color:inherit;resize:vertical}
+select,input[type=date]{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font:inherit;color:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700}
+.chip.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.officer-head{display:flex;gap:14px;align-items:center}
+.officer-head .avatar{width:56px;height:56px;flex-basis:56px;font-size:19px}
+.matrix td{text-align:center}.matrix td:first-child{text-align:left}
+.cell{width:52px;padding:9px 0;border-radius:9px;border:1px solid var(--border);font-weight:900;cursor:pointer;background:var(--surface2)}
+.check{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.check input{width:21px;height:21px;accent-color:var(--accent);margin-top:2px}
+.cert{border:3px double var(--accent);border-radius:14px;padding:26px;text-align:center;background:var(--surface)}
+.cert .seal{width:58px;height:58px;margin:14px auto 0;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-size:26px;font-weight:900}
+.meeting-name{font-size:44px;font-weight:900;line-height:1.1}
+.vote{display:flex;gap:12px}.vote button{flex:1;padding:18px;font-size:18px}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent)}
+.tl{border-left:3px solid var(--border);margin-left:8px;padding-left:20px}
+.tl-item{position:relative;padding:10px 0}
+.tl-item::before{content:"";position:absolute;left:-29px;top:18px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
+@media(max-width:900px){.sheet-grid{grid-template-columns:1fr}.score-row{grid-template-columns:110px 1fr 46px}.meeting-name{font-size:32px}}
 </style></head>
 <body data-layout="console">
 <div class="shell">
 <header class="topbar">
   <div class="badge" aria-hidden="true">★</div>
-  <div class="brand"><h1>LOS SANTOS POLICE DEPARTMENT</h1><p>Dispatch Center — 指令室・3カラム＋マップ</p></div>
-  <div class="top-actions"><span class="pill"><span class="dot"></span>勤務中 24名</span>
+  <div class="brand"><h1>LOS SANTOS POLICE DEPARTMENT</h1><p>レーダーチャート評価 — 5項目のバランスを可視化</p></div>
+  <div class="top-actions"><span class="pill"><span class="dot"></span>評価シート</span>
   <span class="clock" id="clock"></span><a class="back" href="../index.html">← Design Hub</a></div>
 </header>
 <nav class="nav" aria-label="メインメニュー">
-  <button data-panel="overview" aria-selected="true">概要</button>
-  <button data-panel="personnel" aria-selected="false">隊員管理</button>
-  <button data-panel="promotion" aria-selected="false">昇進審査</button>
-  <button data-panel="dispatch" aria-selected="false">指令・通報</button>
+  <button data-panel="sheet" aria-selected="true">評価シート</button>
+  <button data-panel="officers" aria-selected="false">隊員一覧</button>
+  <button data-panel="history" aria-selected="false">評価履歴</button>
 </nav>
 <main>
-<section class="panel active" id="panel-overview">
-  <div class="hero"><div class="design-tag">デザイン 08 / LSPD Design Hub</div>
-    <h2>Dispatch Center</h2><p>通報キュー・地図グリッド・無線ログを同時に見せる指令特化。ディスパッチャー役の隊員が一番速く動ける構成。</p>
-    <p style="margin-top:10px"><span class="pill">向いている用途: ディスパッチ担当</span>
-    <span class="pill">雰囲気: 緊迫</span><span class="pill">見やすさ: ★★★★☆</span></p></div>
-  <div class="kpis">
-    <div class="kpi"><div class="num">24</div><div class="lbl">勤務中の隊員</div></div>
-    <div class="kpi hot"><div class="num">6</div><div class="lbl">対応中の通報</div></div>
-    <div class="kpi"><div class="num">4</div><div class="lbl">昇進審査待ち</div></div>
-    <div class="kpi"><div class="num">9</div><div class="lbl">本日の逮捕</div></div>
-  </div>
-  <div class="grid2">
-    <section class="card"><h3>勤務ボード（状態はタップで変更できます）</h3><div class="row"><div class="avatar">MM</div>
-          <div class="grow"><b>M. Miyakoshi <span>(1-A-01)</span></b><span>Captain / Command</span></div>
-          <button class="status" data-s="勤務中" data-name="M. Miyakoshi">勤務中</button></div>
-<div class="row"><div class="avatar">JC</div>
-          <div class="grow"><b>J. Carter <span>(1-P-12)</span></b><span>Sergeant / Patrol</span></div>
-          <button class="status" data-s="勤務中" data-name="J. Carter">勤務中</button></div>
-<div class="row"><div class="avatar">SR</div>
-          <div class="grow"><b>S. Reyes <span>(1-P-18)</span></b><span>Corporal / Patrol</span></div>
-          <button class="status" data-s="対応中" data-name="S. Reyes">対応中</button></div>
-<div class="row"><div class="avatar">AN</div>
-          <div class="grow"><b>A. Novak <span>(2-T-04)</span></b><span>Officer III / Traffic</span></div>
-          <button class="status" data-s="勤務中" data-name="A. Novak">勤務中</button></div>
-<div class="row"><div class="avatar">KT</div>
-          <div class="grow"><b>K. Tanaka <span>(2-D-07)</span></b><span>Detective / Detective</span></div>
-          <button class="status" data-s="捜査中" data-name="K. Tanaka">捜査中</button></div>
-<div class="row"><div class="avatar">RB</div>
-          <div class="grow"><b>R. Brooks <span>(3-S-02)</span></b><span>Sergeant / SWAT</span></div>
-          <button class="status" data-s="待機中" data-name="R. Brooks">待機中</button></div></section>
+<section class="panel active" id="panel-sheet">
+  <div class="hero"><div class="design-tag">デザイン 08 / 評価シート中心</div>
+    <h2>レーダーチャート評価</h2><p>採点するとレーダーチャートがリアルタイムに伸び、部署平均と重ねて強み・弱みが見える。面談でそのまま見せられる案。</p>
+    <p style="margin-top:10px"><span class="pill">向いている用途: 評価面談・フィードバック</span>
+    <span class="pill">雰囲気: 知的</span><span class="pill">見やすさ: ★★★★☆</span></p></div>
+  <div class="sheet-grid">
     <div>
-      <section class="card"><h3>直近の通報</h3><div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2841 10-31 犯罪進行中</b><span>Vespucci Blvd / 強盗通報 / 担当: 1-P-12, 1-P-18</span></div><span class="pill">対応中</span></div>
-<div class="row"><span class="prio mid">優先度 中</span>
-          <div class="grow"><b>#2840 10-50 交通事故</b><span>Del Perro Fwy 出口付近 / 担当: 2-T-04</span></div><span class="pill">対応中</span></div>
-<div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2839 10-16 家庭内トラブル</b><span>Mirror Park 住宅街 / 担当: 未割当</span></div><span class="pill">未対応</span></div>
-<div class="row"><span class="prio ">優先度 低</span>
-          <div class="grow"><b>#2838 10-37 不審車両</b><span>Downtown 駐車場 B2 / 担当: 1-P-25</span></div><span class="pill">確認中</span></div>
-<div class="row"><span class="prio mid">優先度 中</span>
-          <div class="grow"><b>#2837 10-66 不審者</b><span>Legion Square / 担当: 未割当</span></div><span class="pill">未対応</span></div>
-<div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2836 10-57 ひき逃げ</b><span>Little Seoul 交差点 / 担当: 2-D-07</span></div><span class="pill">捜査中</span></div></section>
-      <section class="card"><h3>今週の通報件数</h3><div class="bars"><div class="bar"><i style="height:42px"></i>月<br>42</div><div class="bar"><i style="height:58px"></i>火<br>58</div><div class="bar"><i style="height:50px"></i>水<br>50</div><div class="bar"><i style="height:72px"></i>木<br>72</div><div class="bar"><i style="height:88px"></i>金<br>88</div><div class="bar"><i style="height:96px"></i>土<br>96</div><div class="bar"><i style="height:64px"></i>日<br>64</div></div></section>
-    </div>
-  </div>
-</section>
-
-<section class="panel" id="panel-personnel">
-  <div class="hero"><div class="design-tag">Personnel</div><h2>隊員管理</h2>
-  <p>名前・コールサイン・階級で検索できます。状態ボタンはタップで切り替わります（ダミーデータ）。</p></div>
-  <div class="toolbar"><input id="q" type="search" placeholder="隊員を検索（例: Reyes / Sergeant / 1-P）" aria-label="隊員を検索">
-  <select id="unit" aria-label="所属で絞り込み"><option value="">すべての所属</option><option value="Air Support">Air Support</option><option value="Command">Command</option><option value="Detective">Detective</option><option value="K9">K9</option><option value="Patrol">Patrol</option><option value="SWAT">SWAT</option><option value="Traffic">Traffic</option></select></div>
-  <div class="table-wrap"><table id="officers"><thead><tr><th>隊員</th><th>コールサイン</th><th>階級</th><th>所属</th><th>状態</th></tr></thead>
-  <tbody><tr data-unit="Command"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">MM</div><div class="grow"><b>M. Miyakoshi</b><span>LSPD-001</span></div></div></td>
-          <td>1-A-01</td><td>Captain</td><td>Command</td>
-          <td><button class="status" data-s="勤務中" data-name="M. Miyakoshi">勤務中</button></td></tr>
-<tr data-unit="Patrol"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">JC</div><div class="grow"><b>J. Carter</b><span>LSPD-014</span></div></div></td>
-          <td>1-P-12</td><td>Sergeant</td><td>Patrol</td>
-          <td><button class="status" data-s="勤務中" data-name="J. Carter">勤務中</button></td></tr>
-<tr data-unit="Patrol"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">SR</div><div class="grow"><b>S. Reyes</b><span>LSPD-021</span></div></div></td>
-          <td>1-P-18</td><td>Corporal</td><td>Patrol</td>
-          <td><button class="status" data-s="対応中" data-name="S. Reyes">対応中</button></td></tr>
-<tr data-unit="Traffic"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">AN</div><div class="grow"><b>A. Novak</b><span>LSPD-033</span></div></div></td>
-          <td>2-T-04</td><td>Officer III</td><td>Traffic</td>
-          <td><button class="status" data-s="勤務中" data-name="A. Novak">勤務中</button></td></tr>
-<tr data-unit="Detective"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">KT</div><div class="grow"><b>K. Tanaka</b><span>LSPD-040</span></div></div></td>
-          <td>2-D-07</td><td>Detective</td><td>Detective</td>
-          <td><button class="status" data-s="捜査中" data-name="K. Tanaka">捜査中</button></td></tr>
-<tr data-unit="SWAT"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">RB</div><div class="grow"><b>R. Brooks</b><span>LSPD-052</span></div></div></td>
-          <td>3-S-02</td><td>Sergeant</td><td>SWAT</td>
-          <td><button class="status" data-s="待機中" data-name="R. Brooks">待機中</button></td></tr>
-<tr data-unit="K9"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">EF</div><div class="grow"><b>E. Fischer</b><span>LSPD-061</span></div></div></td>
-          <td>3-K-01</td><td>Officer II</td><td>K9</td>
-          <td><button class="status" data-s="勤務中" data-name="E. Fischer">勤務中</button></td></tr>
-<tr data-unit="Air Support"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">DM</div><div class="grow"><b>D. Marino</b><span>LSPD-070</span></div></div></td>
-          <td>4-A-03</td><td>Officer II</td><td>Air Support</td>
-          <td><button class="status" data-s="待機中" data-name="D. Marino">待機中</button></td></tr>
-<tr data-unit="Patrol"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">HS</div><div class="grow"><b>H. Sato</b><span>LSPD-088</span></div></div></td>
-          <td>1-P-25</td><td>Officer I</td><td>Patrol</td>
-          <td><button class="status" data-s="休憩中" data-name="H. Sato">休憩中</button></td></tr>
-<tr data-unit="Traffic"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">LM</div><div class="grow"><b>L. Moreau</b><span>LSPD-092</span></div></div></td>
-          <td>2-T-09</td><td>Officer I</td><td>Traffic</td>
-          <td><button class="status" data-s="勤務中" data-name="L. Moreau">勤務中</button></td></tr>
-<tr data-unit="Patrol"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">TN</div><div class="grow"><b>T. Nguyen</b><span>LSPD-110</span></div></div></td>
-          <td>5-C-11</td><td>Cadet</td><td>Patrol</td>
-          <td><button class="status" data-s="研修中" data-name="T. Nguyen">研修中</button></td></tr>
-<tr data-unit="Detective"><td><div class="row" style="border:0;padding:0">
-          <div class="avatar">PA</div><div class="grow"><b>P. Alvarez</b><span>LSPD-045</span></div></div></td>
-          <td>2-D-12</td><td>Officer III</td><td>Detective</td>
-          <td><button class="status" data-s="捜査中" data-name="P. Alvarez">捜査中</button></td></tr></tbody></table></div>
-</section>
-
-<section class="panel" id="panel-promotion">
-  <div class="hero"><div class="design-tag">Promotion Review</div><h2>昇進審査</h2>
-  <p>候補者のスコアと評価コメントを見て、承認／保留を判定できます（ダミーデータ）。</p></div>
-  <div class="cands"><section class="card" data-name="S. Reyes">
-          <div class="row" style="border:0;padding:0"><div class="grow"><h3 style="margin:0">S. Reyes</h3>
-          <span>Corporal → Sergeant</span></div><div class="score">92</div></div>
-          <div class="meter"><i style="width:92%"></i></div>
-          <p>現場指揮・新人指導ともに高評価。直近3か月の通報対応 148件。</p><p style="color:var(--muted)">勤務態度 95 / 指揮 90 / 報告書 91</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="btn primary" data-decide="ok">承認する</button>
-            <button class="btn" data-decide="hold">保留する</button>
-            <span class="decision">判定：未判定</span></div></section>
-<section class="card" data-name="A. Novak">
-          <div class="row" style="border:0;padding:0"><div class="grow"><h3 style="margin:0">A. Novak</h3>
-          <span>Officer III → Corporal</span></div><div class="score">88</div></div>
-          <div class="meter"><i style="width:88%"></i></div>
-          <p>交通取締の専門性が高く、事故処理の正確さが際立つ。</p><p style="color:var(--muted)">専門性 94 / 対応速度 86 / 報告書 84</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="btn primary" data-decide="ok">承認する</button>
-            <button class="btn" data-decide="hold">保留する</button>
-            <span class="decision">判定：未判定</span></div></section>
-<section class="card" data-name="K. Tanaka">
-          <div class="row" style="border:0;padding:0"><div class="grow"><h3 style="margin:0">K. Tanaka</h3>
-          <span>Detective → Sergeant</span></div><div class="score">90</div></div>
-          <div class="meter"><i style="width:90%"></i></div>
-          <p>重要事件の解決率が高く、証拠管理も丁寧。</p><p style="color:var(--muted)">捜査 93 / 証拠管理 92 / 連携 85</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="btn primary" data-decide="ok">承認する</button>
-            <button class="btn" data-decide="hold">保留する</button>
-            <span class="decision">判定：未判定</span></div></section>
-<section class="card" data-name="E. Fischer">
-          <div class="row" style="border:0;padding:0"><div class="grow"><h3 style="margin:0">E. Fischer</h3>
-          <span>Officer II → Officer III</span></div><div class="score">84</div></div>
-          <div class="meter"><i style="width:84%"></i></div>
-          <p>K9運用の安定感があり、夜勤帯の要になっている。</p><p style="color:var(--muted)">K9運用 90 / 体力 88 / 報告書 76</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="btn primary" data-decide="ok">承認する</button>
-            <button class="btn" data-decide="hold">保留する</button>
-            <span class="decision">判定：未判定</span></div></section></div>
-</section>
-
-<section class="panel" id="panel-dispatch">
-  <div class="hero"><div class="design-tag">Dispatch</div><h2>指令・通報</h2>
-  <p>未割当の通報は「割当」ボタンでユニットへ割り当てられます（ダミーデータ）。</p></div>
-  <div class="grid2">
-    <section class="card"><h3>通報キュー</h3><div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2841 10-31 犯罪進行中</b><span>Vespucci Blvd / 強盗通報 / 担当: 1-P-12, 1-P-18</span></div><span class="pill">対応中</span></div>
-<div class="row"><span class="prio mid">優先度 中</span>
-          <div class="grow"><b>#2840 10-50 交通事故</b><span>Del Perro Fwy 出口付近 / 担当: 2-T-04</span></div><span class="pill">対応中</span></div>
-<div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2839 10-16 家庭内トラブル</b><span>Mirror Park 住宅街 / 担当: 未割当</span></div><button class="btn primary" data-assign="#2839">割当</button></div>
-<div class="row"><span class="prio ">優先度 低</span>
-          <div class="grow"><b>#2838 10-37 不審車両</b><span>Downtown 駐車場 B2 / 担当: 1-P-25</span></div><span class="pill">確認中</span></div>
-<div class="row"><span class="prio mid">優先度 中</span>
-          <div class="grow"><b>#2837 10-66 不審者</b><span>Legion Square / 担当: 未割当</span></div><button class="btn primary" data-assign="#2837">割当</button></div>
-<div class="row"><span class="prio high">優先度 高</span>
-          <div class="grow"><b>#2836 10-57 ひき逃げ</b><span>Little Seoul 交差点 / 担当: 2-D-07</span></div><span class="pill">捜査中</span></div></section>
-    <div>
-      <section class="card"><h3>パトロール・グリッド</h3>
-        <div class="map"><span class="pin" style="left:18%;top:26%"><b>1</b></span>
-        <span class="pin" style="left:56%;top:44%"><b>2</b></span>
-        <span class="pin" style="left:76%;top:20%"><b>3</b></span>
-        <span class="pin" style="left:38%;top:68%"><b>4</b></span></div></section>
-      <section class="card radio"><h3>無線ログ</h3>
-        <div class="row"><div class="grow"><b>1-P-12</b><span>現場到着。10-23、状況確認中。</span></div><span class="pill">03:02</span></div>
-        <div class="row"><div class="grow"><b>Dispatch</b><span>全ユニット、Mirror Park の通報へ応答可能な隊員は名乗り出てください。</span></div><span class="pill">03:04</span></div>
-        <div class="row"><div class="grow"><b>2-T-04</b><span>事故現場の交通整理を開始。レッカー要請済み。</span></div><span class="pill">03:05</span></div>
+      <section class="card">
+        <div class="officer-head"><div class="avatar o-ini">SR</div>
+          <div class="grow"><b class="o-name" style="font-size:20px">S. Reyes</b><br>
+          <span class="o-meta"></span><br><span class="o-avg" style="color:var(--muted)"></span></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <label>評価対象隊員<br><select id="officer-select"><option value="0">1-P-18 - S. Reyes（上級巡査）</option><option value="1">2-T-04 - A. Novak（上級巡査）</option><option value="2">2-D-07 - K. Tanaka（巡査部長）</option><option value="3">3-K-01 - E. Fischer（巡査）</option><option value="4">1-P-25 - H. Sato（巡査）</option><option value="5">5-C-11 - T. Nguyen（新人巡査）</option><option value="6">3-S-02 - R. Brooks（巡査部長）</option><option value="7">2-T-09 - L. Moreau（巡査）</option></select></label>
+          <label>評価カテゴリ<br><select id="category"><option>定期評価</option><option>昇進審査</option><option>指導・警告</option><option>表彰・優秀</option></select></label>
+        </div>
+      </section>
+      <section class="card"><h3>評価項目スコア（1.0 〜 5.0）</h3><div class="score-row"><div><b>無線対応</b><span>報告の簡潔さ・正確さ</span></div><input type="range" id="range-0" data-item="0" min="1" max="5" step="0.5" value="4" aria-label="無線対応"><div class="score-val" id="val-0">4.0</div></div>
+<div class="score-row"><div><b>運転技術</b><span>追跡時の安全性・車両操作</span></div><input type="range" id="range-1" data-item="1" min="1" max="5" step="0.5" value="4" aria-label="運転技術"><div class="score-val" id="val-1">4.0</div></div>
+<div class="score-row"><div><b>RP・対応力</b><span>市民対応・ロールプレイの質</span></div><input type="range" id="range-2" data-item="2" min="1" max="5" step="0.5" value="4" aria-label="RP・対応力"><div class="score-val" id="val-2">4.0</div></div>
+<div class="score-row"><div><b>知識・規程</b><span>法令・署内規程の理解</span></div><input type="range" id="range-3" data-item="3" min="1" max="5" step="0.5" value="4" aria-label="知識・規程"><div class="score-val" id="val-3">4.0</div></div>
+<div class="score-row"><div><b>協調性</b><span>連携・チームワーク</span></div><input type="range" id="range-4" data-item="4" min="1" max="5" step="0.5" value="4" aria-label="協調性"><div class="score-val" id="val-4">4.0</div></div></section>
+      <section class="card"><h3>評価コメント・指導内容</h3>
+        <div class="chips">
+          <button class="chip" data-comment="無線報告が簡潔で正確。">無線が簡潔</button>
+          <button class="chip" data-comment="追跡時の判断が的確だった。">追跡判断が的確</button>
+          <button class="chip" data-comment="市民対応が丁寧でRPの質が高い。">市民対応が丁寧</button>
+          <button class="chip" data-comment="報告書の提出をもう少し早めたい。">報告書を早めに</button>
+        </div>
+        <textarea id="comment" placeholder="良かった点・改善点を入力してください"></textarea>
+        <button class="btn primary" id="submit" style="width:100%;padding:15px;margin-top:12px;font-size:16px">評価シートを登録する</button>
       </section>
     </div>
+    <div>
+      <section class="card" style="text-align:center"><h3>総合平均スコア</h3>
+        <div class="avg-big" id="avg">4.20</div>
+        <p><span class="grade" id="grade">判定 A / 良好</span></p>
+        <p id="promo-hint" style="color:var(--muted)"></p></section>
+      <section class="card"><h3>レーダーチャート（部署平均と比較）</h3><svg viewBox="0 0 260 250" width="100%" role="img" aria-label="評価レーダーチャート"><polygon points="130.0,87.0 166.1,113.3 152.3,155.7 107.7,155.7 93.9,113.3" fill="none" stroke="var(--border)"/><polygon points="130.0,58.5 193.2,104.5 169.1,178.8 90.9,178.8 66.8,104.5" fill="none" stroke="var(--border)"/><polygon points="130.0,30.0 220.4,95.6 185.8,201.9 74.2,201.9 39.6,95.6" fill="none" stroke="var(--border)"/><polygon points="130.0,49.0 200.5,102.1 175.8,188.0 87.6,183.4 57.7,101.5" fill="var(--accent2)" fill-opacity=".18" stroke="var(--accent2)" stroke-width="2"/><polygon id="radar-poly" fill="var(--accent)" fill-opacity=".35" stroke="var(--accent)" stroke-width="2.5"/><text x="130" y="12" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">無線対応</text><text x="237" y="90" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">運転技術</text><text x="196" y="216" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">RP・対応力</text><text x="64" y="216" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">知識・規程</text><text x="23" y="90" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">協調性</text></svg><p style="color:var(--muted)">青＝この隊員 / 橙＝部署平均。スライダーを動かすと形が変わります。</p></section>
+    </div>
   </div>
 </section>
+<section class="panel" id="panel-officers">
+  <div class="hero"><div class="design-tag">Officers</div><h2>隊員一覧</h2>
+  <p>「評価する」を押すと、その隊員の評価シートが開きます。</p></div>
+  <section class="card"><div class="row"><div class="avatar">SR</div><div class="grow"><b>S. Reyes</b><span>1-P-18 / 上級巡査 / パトロール / 平均 4.6 / 最終評価 2026-12-10</span></div><button class="btn primary" data-officer="0">評価する</button></div><div class="row"><div class="avatar">AN</div><div class="grow"><b>A. Novak</b><span>2-T-04 / 上級巡査 / 交通課 / 平均 4.4 / 最終評価 2026-12-08</span></div><button class="btn primary" data-officer="1">評価する</button></div><div class="row"><div class="avatar">KT</div><div class="grow"><b>K. Tanaka</b><span>2-D-07 / 巡査部長 / 捜査課 / 平均 4.5 / 最終評価 2026-12-05</span></div><button class="btn primary" data-officer="2">評価する</button></div><div class="row"><div class="avatar">EF</div><div class="grow"><b>E. Fischer</b><span>3-K-01 / 巡査 / パトロール / 平均 4.2 / 最終評価 2026-11-28</span></div><button class="btn primary" data-officer="3">評価する</button></div><div class="row"><div class="avatar">HS</div><div class="grow"><b>H. Sato</b><span>1-P-25 / 巡査 / パトロール / 平均 3.8 / 最終評価 2026-11-20</span></div><button class="btn primary" data-officer="4">評価する</button></div><div class="row"><div class="avatar">TN</div><div class="grow"><b>T. Nguyen</b><span>5-C-11 / 新人巡査 / 研修中 / 平均 3.5 / 最終評価 2026-11-15</span></div><button class="btn primary" data-officer="5">評価する</button></div><div class="row"><div class="avatar">RB</div><div class="grow"><b>R. Brooks</b><span>3-S-02 / 巡査部長 / SWAT / 平均 4.3 / 最終評価 2026-12-01</span></div><button class="btn primary" data-officer="6">評価する</button></div><div class="row"><div class="avatar">LM</div><div class="grow"><b>L. Moreau</b><span>2-T-09 / 巡査 / 交通課 / 平均 4.0 / 最終評価 2026-11-25</span></div><button class="btn primary" data-officer="7">評価する</button></div></section>
+</section>
+<section class="panel" id="panel-history">
+  <div class="hero"><div class="design-tag">History</div><h2>評価履歴</h2>
+  <p>登録した評価シートはここに積み上がります（ダミーデータ）。</p></div>
+  <section class="card"><div id="history-list"><div class="row"><div class="grow"><b>S. Reyes / 定期評価</b><span>2026-12-10 — 無線報告が簡潔で、追跡時の判断も的確。</span></div><span class="pill">平均 4.6</span></div><div class="row"><div class="grow"><b>A. Novak / 定期評価</b><span>2026-12-08 — 事故処理の正確さが際立つ。報告書も丁寧。</span></div><span class="pill">平均 4.4</span></div><div class="row"><div class="grow"><b>K. Tanaka / 昇進審査</b><span>2026-12-05 — 証拠管理と捜査連携が高水準。</span></div><span class="pill">平均 4.5</span></div><div class="row"><div class="grow"><b>R. Brooks / 定期評価</b><span>2026-12-01 — 作戦時の指揮が安定している。</span></div><span class="pill">平均 4.3</span></div><div class="row"><div class="grow"><b>E. Fischer / 定期評価</b><span>2026-11-28 — 夜勤帯の要。報告書の提出を早めたい。</span></div><span class="pill">平均 4.2</span></div></div></section>
+</section>
 </main>
-<footer>LSPD Design Hub / デザイン 08「Dispatch Center」— 表示データはすべてダミーです。FiveM連携時はこの画面の各操作をNUIコールバックへ差し替えてください。</footer>
+<footer>LSPD Design Hub / デザイン 08「レーダーチャート評価」— 評価シート中心の案です。表示データはすべてダミーで、FiveM連携時は登録ボタンをNUIコールバックへ差し替えてください。</footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+let scores=[4.5,4.0,4.5,3.5,4.0];
+let officerIdx=0;
+const OFFICERS=[["S. Reyes", "1-P-18", "上級巡査", "パトロール", 4.6, "2026-12-10"], ["A. Novak", "2-T-04", "上級巡査", "交通課", 4.4, "2026-12-08"], ["K. Tanaka", "2-D-07", "巡査部長", "捜査課", 4.5, "2026-12-05"], ["E. Fischer", "3-K-01", "巡査", "パトロール", 4.2, "2026-11-28"], ["H. Sato", "1-P-25", "巡査", "パトロール", 3.8, "2026-11-20"], ["T. Nguyen", "5-C-11", "新人巡査", "研修中", 3.5, "2026-11-15"], ["R. Brooks", "3-S-02", "巡査部長", "SWAT", 4.3, "2026-12-01"], ["L. Moreau", "2-T-09", "巡査", "交通課", 4.0, "2026-11-25"]];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
 $$('.nav button').forEach(b=>b.addEventListener('click',()=>{
   $$('.nav button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
   $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+b.dataset.panel));
   window.scrollTo({top:0,behavior:'smooth'});
 }));
-function tick(){const d=new Date();$('#clock').textContent=d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
-tick();setInterval(tick,1000);
-const cycle=['勤務中','対応中','待機中','休憩中'];
-$$('.status').forEach(b=>b.addEventListener('click',()=>{
-  const i=cycle.indexOf(b.dataset.s);const next=cycle[(i+1)%cycle.length];
-  b.dataset.s=next;b.textContent=next;toast(b.dataset.name+' の状態を「'+next+'」に変更しました（ダミー）');
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,30000);
+function grade(a){return a>=4.5?['S','優秀']:a>=4.0?['A','良好']:a>=3.5?['B','標準']:a>=3.0?['C','要努力']:['D','要指導']}
+function paint(){
+  const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
+  $('#avg').textContent=avg.toFixed(2);
+  const g=grade(avg);$('#grade').textContent='判定 '+g[0]+' / '+g[1];
+  $('#promo-hint').textContent=avg>=4.3?'昇進審査の推薦基準（平均4.3以上）を満たしています':avg>=3.8?'あと少しで推薦基準（平均4.3）に届きます':'まずは指導・改善のフォローが優先です';
+  scores.forEach((v,i)=>{
+    const val=$('#val-'+i);if(val)val.textContent=v.toFixed(1);
+    const bar=$('#bar-'+i);if(bar)bar.style.width=(v/5*100)+'%';
+    $$('.stars[data-item="'+i+'"] button').forEach((b,j)=>b.classList.toggle('on',j<Math.round(v)));
+    $$('.segment[data-item="'+i+'"] button').forEach(b=>b.classList.toggle('on',parseFloat(b.dataset.v)===v));
+    const r=$('#range-'+i);if(r&&parseFloat(r.value)!==v)r.value=v;
+  });
+  const poly=$('#radar-poly');
+  if(poly){const cx=130,cy=125,R=95;
+    poly.setAttribute('points',scores.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;
+      return (cx+Math.cos(a)*R*v/5).toFixed(1)+','+(cy+Math.sin(a)*R*v/5).toFixed(1)}).join(' '));}
+}
+$$('input[type=range][data-item]').forEach(r=>r.addEventListener('input',()=>{scores[+r.dataset.item]=parseFloat(r.value);paint()}));
+$$('[data-step]').forEach(b=>b.addEventListener('click',()=>{
+  const i=+b.dataset.item;scores[i]=Math.min(5,Math.max(1,scores[i]+parseFloat(b.dataset.step)));paint();
 }));
-const q=$('#q'),unit=$('#unit');
-function filterRows(){const kw=q.value.trim().toLowerCase(),u=unit.value;
-  $$('#officers tbody tr').forEach(tr=>{tr.style.display=(tr.textContent.toLowerCase().includes(kw)&&(!u||tr.dataset.unit===u))?'':'none'})}
-q.addEventListener('input',filterRows);unit.addEventListener('change',filterRows);
-$$('[data-decide]').forEach(b=>b.addEventListener('click',()=>{
-  const card=b.closest('.card'),out=$('.decision',card);
-  const ok=b.dataset.decide==='ok';
-  out.textContent=ok?'判定：承認（ダミー）':'判定：保留（ダミー）';
-  out.className='decision '+(ok?'ok':'hold');
-  $$('[data-decide]',card).forEach(x=>x.disabled=true);
-  toast(card.dataset.name+' の昇進審査を'+(ok?'承認':'保留')+'しました（ダミー）');
+$$('.stars button').forEach(b=>b.addEventListener('click',()=>{scores[+b.parentElement.dataset.item]=+b.dataset.v;paint()}));
+$$('.segment button').forEach(b=>b.addEventListener('click',()=>{scores[+b.parentElement.dataset.item]=parseFloat(b.dataset.v);paint()}));
+function setOfficer(i){
+  officerIdx=(i+OFFICERS.length)%OFFICERS.length;
+  const o=OFFICERS[officerIdx];
+  $$('.o-name').forEach(e=>e.textContent=o[0]);
+  $$('.o-meta').forEach(e=>e.textContent=o[1]+' / '+o[2]+' / '+o[3]);
+  $$('.o-avg').forEach(e=>e.textContent='平均 '+o[4].toFixed(1)+' ・ 最終評価 '+o[5]);
+  $$('.o-ini').forEach(e=>e.textContent=o[0].replace('.','').split(' ').map(x=>x[0]).join(''));
+  const sel=$('#officer-select');if(sel)sel.value=officerIdx;
+  const prog=$('#card-progress');if(prog){prog.style.width=((officerIdx+1)/OFFICERS.length*100)+'%';
+    $('#card-count').textContent=(officerIdx+1)+' / '+OFFICERS.length+' 人目';}
+}
+const osel=$('#officer-select');if(osel)osel.addEventListener('change',()=>setOfficer(+osel.value));
+$$('[data-officer]').forEach(b=>b.addEventListener('click',()=>{setOfficer(+b.dataset.officer);
+  $$('.nav button')[0].click();toast(OFFICERS[officerIdx][0]+' の評価シートを開きました')}));
+$$('[data-next]').forEach(b=>b.addEventListener('click',()=>setOfficer(officerIdx+parseInt(b.dataset.next))));
+$$('.chip[data-comment]').forEach(c=>c.addEventListener('click',()=>{
+  const ta=$('#comment');ta.value=(ta.value?ta.value+' ':'')+c.dataset.comment;ta.focus();
 }));
-$$('[data-assign]').forEach(b=>b.addEventListener('click',()=>{
-  b.disabled=true;b.textContent='割当済み';
-  toast('通報 '+b.dataset.assign+' を近くのユニットへ割り当てました（ダミー）');
+$$('.chip[data-toggle]').forEach(c=>c.addEventListener('click',()=>{
+  c.classList.toggle('on');
+  const cert=$('#cert-reason');
+  if(cert){const on=$$('.chip[data-toggle].on').map(x=>x.textContent);
+    cert.textContent=on.length?on.join('、'):'推薦理由を選んでください';}
 }));
+$$('.cell').forEach(c=>c.addEventListener('click',()=>{
+  const vals=[3.0,3.5,4.0,4.5,5.0];let i=vals.indexOf(parseFloat(c.dataset.v));
+  i=(i+1)%vals.length;c.dataset.v=vals[i];c.textContent=vals[i].toFixed(1);
+  c.style.background=vals[i]>=4.5?'var(--accent)':vals[i]>=4?'var(--surface2)':'#e0654a';
+  c.style.color=vals[i]>=4.5?'var(--bg)':vals[i]>=4?'inherit':'#fff';
+  const row=c.closest('tr');const cells=$$('.cell',row);
+  row.querySelector('.row-avg').textContent=(cells.reduce((a,x)=>a+parseFloat(x.dataset.v),0)/cells.length).toFixed(2);
+}));
+let votes={ok:0,hold:0};
+$$('[data-vote]').forEach(b=>b.addEventListener('click',()=>{
+  votes[b.dataset.vote]++;
+  $('#vote-ok').textContent=votes.ok;$('#vote-hold').textContent=votes.hold;
+  toast(b.dataset.vote==='ok'?'承認に1票入りました':'保留に1票入りました');
+}));
+$('#submit').addEventListener('click',()=>{
+  const avg=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2);
+  const cat=$('#category').value,o=OFFICERS[officerIdx];
+  const li=document.createElement('div');li.className='row';
+  li.innerHTML='<div class="grow"><b></b><span></span></div><span class="pill"></span>';
+  li.querySelector('b').textContent=o[0]+' / '+cat;
+  li.querySelector('span').textContent=$('#comment').value||'コメントなし';
+  li.querySelector('.pill').textContent='平均 '+avg;
+  const hist=$('#history-list');hist.prepend(li);
+  toast(o[0]+' の'+cat+'シートを登録しました（平均 '+avg+'、ダミー）');
+  $('#comment').value='';
+});
+setOfficer(0);paint();
 </script>
 </body></html>
