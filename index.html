@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LSPD MDT Design Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 40%, #1c1e26 0%, #0d0e12 100%);
+    }
+
+    .launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .launcher-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .design-card {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 0;
+      transition: background-color .15s, border-color .15s, transform .15s;
+    }
+    .design-card:hover {
+      background: var(--card2);
+      border-color: var(--accent-bd);
+      transform: translateY(-2px);
+    }
+
+    .design-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .design-desc {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.6;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgb(var(--c-bd) / .45);
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .card-foot .open-label {
+      color: var(--accent);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* サイドバー内リンク用（button.nav と同じ見た目） */
+    .sb a.nav {
+      height: 40px;
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      border-radius: 12px;
+      color: var(--muted2);
+      transition: background-color .15s, color .15s;
+    }
+    .sb a.nav .ico {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .sb a.nav .sb-label {
+      font-size: 14px;
+    }
+    .sb a.nav:hover {
+      background: var(--card2);
+      color: var(--muted);
+    }
+    .sb a.nav.on {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* タイル色バリエーション */
+    .tile.d1 { color: #49ACED; }
+    .tile.d2 { color: #f59e0b; }
+    .tile.d3 { color: #38bdf8; background: rgb(255 255 255 / .08); }
+    .tile.d4 { color: #22d3ee; }
+    .tile.d5 { color: #34d399; }
+
+    /* 埋め込みプレビュー用 */
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: var(--radius-sm);
+    }
+    .preview-frame {
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      border: 1px solid var(--bd);
+      border-radius: var(--radius);
+      background: #111;
+    }
+  </style>
+</head>
+<body>
+  <div class="tb-backdrop">
+    <div class="tablet" role="application" aria-label="LSPD MDT Design Hub">
+      <div class="tb-cam"></div>
+      <div class="tb-screen">
+
+        <!-- ステータスバー (safearea) -->
+        <header class="safearea">
+          <div class="sbi">
+            <span id="clock">--:--</span>
+            <span style="color:var(--muted2); font-weight:500;">LSPD MDT TERMINAL</span>
+          </div>
+          <div class="sbi">
+            <span class="pill st-duty" style="padding:1px 8px; font-size:11px;">● ONLINE</span>
+            <span>5 DESIGNS</span>
+          </div>
+        </header>
+
+        <div class="shell">
+          <!-- 折りたたみサイドバー -->
+          <div class="sbslot">
+            <aside class="sb" id="sidebar">
+              <div class="sb-logo">
+                <div class="sb-logoimg">
+                  <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
+                    <path d="M12 8v4"/><path d="M12 16h.01"/>
+                  </svg>
+                </div>
+                <span class="sb-label">LSPD MDT Hub</span>
+              </div>
+
+              <nav class="sb-nav" aria-label="デザイン一覧">
+                <button type="button" class="nav on" data-view="home">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                      <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                  </span>
+                  <span class="sb-label">一覧ダッシュボード</span>
+                </button>
+
+                <a class="nav" href="./LSPD%20Command%20MDT%20-%20Design%20%231.html">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/></svg>
+                  </span>
+                  <span class="sb-label">Design #1 Command</span>
+                </a>
+
+                <a class="nav" href="./LSPD%20TAC-CMD%20-%20Design%20%232.html">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+                  </span>
+                  <span class="sb-label">Design #2 TAC-CMD</span>
+                </a>
+
+                <a class="nav" href="./LSPD%20Personnel%20-%20Design%20%233%20(Modern%20Light).html">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                  </span>
+                  <span class="sb-label">Design #3 Personnel</span>
+                </a>
+
+                <a class="nav" href="./LSPD%20__%20NEON%20MDT%20-%20Design%20%234.html">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </span>
+                  <span class="sb-label">Design #4 NEON MDT</span>
+                </a>
+
+                <a class="nav" href="./LSPD%20%E6%98%87%E9%80%B2%E5%AF%A9%E6%9F%BB%E3%83%BB%E9%9A%8A%E5%93%A1%E7%AE%A1%E7%90%86%E3%83%9C%E3%83%BC%E3%83%89%20-%20Design%20%235%20(Kanban).html">
+                  <span class="ico">
+                    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
+                  </span>
+                  <span class="sb-label">Design #5 Kanban</span>
+                </a>
+              </nav>
+            </aside>
+          </div>
+
+          <!-- メインエリア -->
+          <div class="main">
+            <div class="pagehead">
+              <div>
+                <div class="ph-title" id="pageTitle">LSPD MDT デザイン選択ポータル</div>
+              </div>
+              <div class="ph-right">
+                <div class="who">
+                  <b>Los Santos Police Dept.</b>
+                  <span>UI Concept Index</span>
+                </div>
+                <button type="button" class="btn sm ghost" id="toggleModeBtn" title="直接遷移 / タブレット内プレビュー切替">
+                  モード: 直接リンク
+                </button>
+              </div>
+            </div>
+
+            <main class="content">
+              <!-- ホーム一覧 -->
+              <section class="page" id="viewHome">
+                <div class="subtabs" id="filterTabs">
+                  <button type="button" class="on" data-filter="all">すべて (5)</button>
+                  <button type="button" data-filter="dark">ダーク / タクティカル</button>
+                  <button type="button" data-filter="light">ライト / モダン</button>
+                  <button type="button" data-filter="board">管理ボード</button>
+                </div>
+
+                <h2 class="sec">MDT UI DESIGNS</h2>
+                <div class="launcher-grid" id="designGrid">
+
+                  <!-- Design #1 -->
+                  <a class="card design-card" data-cat="dark"
+                     href="./LSPD%20Command%20MDT%20-%20Design%20%231.html"
+                     data-title="LSPD Command MDT - Design #1">
+                    <div class="head">
+                      <div class="tile d1">
+                        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
+                        </svg>
+                      </div>
+                      <div class="meta">
+                        <div class="nm">LSPD Command MDT</div>
+                        <div class="sub">Design #1</div>
+                      </div>
+                      <div class="badges">
+                        <span class="pill st-active">#1</span>
+                        <span class="pill">Command</span>
+                      </div>
+                    </div>
+                    <p class="design-desc">指令室・標準コマンド端末向けのデザイン案。LSPD Command MDT - Design #1.html を開きます。</p>
+                    <div class="card-foot">
+                      <span>LSPD Command MDT - Design #1.html</span>
+                      <span class="open-label">開く →</span>
+                    </div>
+                  </a>
+
+                  <!-- Design #2 -->
+                  <a class="card design-card" data-cat="dark"
+                     href="./LSPD%20TAC-CMD%20-%20Design%20%232.html"
+                     data-title="LSPD TAC-CMD - Design #2">
+                    <div class="head">
+                      <div class="tile d2">
+                        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+                        </svg>
+                      </div>
+                      <div class="meta">
+                        <div class="nm">LSPD TAC-CMD</div>
+                        <div class="sub">Design #2</div>
+                      </div>
+                      <div class="badges">
+                        <span class="pill st-warn">#2</span>
+                        <span class="pill">Tactical</span>
+                      </div>
+                    </div>
+                    <p class="design-desc">戦術指揮（TAC-CMD）に特化したデザイン案。LSPD TAC-CMD - Design #2.html を開きます。</p>
+                    <div class="card-foot">
+                      <span>LSPD TAC-CMD - Design #2.html</span>
+                      <span class="open-label">開く →</span>
+                    </div>
+                  </a>
+
+                  <!-- Design #3 -->
+                  <a class="card design-card" data-cat="light"
+                     href="./LSPD%20Personnel%20-%20Design%20%233%20(Modern%20Light).html"
+                     data-title="LSPD Personnel - Design #3 (Modern Light)">
+                    <div class="head">
+                      <div class="tile d3">
+                        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                        </svg>
+                      </div>
+                      <div class="meta">
+                        <div class="nm">LSPD Personnel</div>
+                        <div class="sub">Design #3 (Modern Light)</div>
+                      </div>
+                      <div class="badges">
+                        <span class="pill st-duty">#3</span>
+                        <span class="pill">Modern Light</span>
+                      </div>
+                    </div>
+                    <p class="design-desc">明るく視認性の高いライトテーマの人事・隊員管理UI。LSPD Personnel - Design #3 (Modern Light).html を開きます。</p>
+                    <div class="card-foot">
+                      <span>LSPD Personnel - Design #3 (Modern Light).html</span>
+                      <span class="open-label">開く →</span>
+                    </div>
+                  </a>
+
+                  <!-- Design #4 -->
+                  <a class="card design-card" data-cat="dark"
+                     href="./LSPD%20__%20NEON%20MDT%20-%20Design%20%234.html"
+                     data-title="LSPD // NEON MDT - Design #4">
+                    <div class="head">
+                      <div class="tile d4">
+                        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                      </div>
+                      <div class="meta">
+                        <div class="nm">LSPD // NEON MDT</div>
+                        <div class="sub">Design #4</div>
+                      </div>
+                      <div class="badges">
+                        <span class="pill st-live">#4</span>
+                        <span class="pill">Neon</span>
+                      </div>
+                    </div>
+                    <p class="design-desc">ネオンアクセントを効かせたサイバー風MDTデザイン。LSPD __ NEON MDT - Design #4.html を開きます。</p>
+                    <div class="card-foot">
+                      <span>LSPD __ NEON MDT - Design #4.html</span>
+                      <span class="open-label">開く →</span>
+                    </div>
+                  </a>
+
+                  <!-- Design #5 -->
+                  <a class="card design-card wide" data-cat="board"
+                     href="./LSPD%20%E6%98%87%E9%80%B2%E5%AF%A9%E6%9F%BB%E3%83%BB%E9%9A%8A%E5%93%A1%E7%AE%A1%E7%90%86%E3%83%9C%E3%83%BC%E3%83%89%20-%20Design%20%235%20(Kanban).html"
+                     data-title="LSPD 昇進審査・隊員管理ボード - Design #5 (Kanban)">
+                    <div class="head">
+                      <div class="tile d5">
+                        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>
+                        </svg>
+                      </div>
+                      <div class="meta">
+                        <div class="nm">LSPD 昇進審査・隊員管理ボード</div>
+                        <div class="sub">Design #5 (Kanban)</div>
+                      </div>
+                      <div class="badges">
+                        <span class="pill st-duty">#5</span>
+                        <span class="pill">Kanban Board</span>
+                      </div>
+                    </div>
+                    <p class="design-desc">昇進審査ステータスや隊員の状況を視覚的に管理するカンバンボード形式のUI。LSPD 昇進審査・隊員管理ボード - Design #5 (Kanban).html を開きます。</p>
+                    <div class="card-foot">
+                      <span>LSPD 昇進審査・隊員管理ボード - Design #5 (Kanban).html</span>
+                      <span class="open-label">開く →</span>
+                    </div>
+                  </a>
+
+                </div>
+
+                <p class="hint">
+                  ※ 各ファイルは <code>index.html</code>・<code>style.css</code> と同じフォルダに配置してください。右上の「モード」ボタンから、タブレット内でそのままプレビュー表示するモードにも切り替えられます。
+                </p>
+              </section>
+
+              <!-- タブレット内プレビュー表示 -->
+              <section class="page hide" id="viewPreview" style="height:100%;">
+                <div class="preview-wrap">
+                  <div class="preview-bar">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                      <button type="button" class="btn sm" id="backHomeBtn">← 一覧に戻る</button>
+                      <span id="previewName" style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                    </div>
+                    <a class="btn sm accent" id="openFullBtn" href="#" target="_blank" rel="noopener">別タブで開く ↗</a>
+                  </div>
+                  <iframe class="preview-frame" id="previewFrame" title="MDT Design Preview"></iframe>
+                </div>
+              </section>
+            </main>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 時計表示
+    const clockEl = document.getElementById('clock');
+    const updateClock = () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      clockEl.textContent = `${hh}:${mm}`;
+    };
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // フィルター
+    const filterTabs = document.querySelectorAll('#filterTabs button');
+    const cards = document.querySelectorAll('#designGrid .design-card');
+    filterTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterTabs.forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const f = btn.dataset.filter;
+        cards.forEach(card => {
+          const show = f === 'all' || card.dataset.cat === f;
+          card.classList.toggle('hide', !show);
+        });
+      });
+    });
+
+    // 直接リンク / タブレット内プレビュー切替
+    let previewMode = false;
+    const toggleModeBtn = document.getElementById('toggleModeBtn');
+    const viewHome = document.getElementById('viewHome');
+    const viewPreview = document.getElementById('viewPreview');
+    const previewFrame = document.getElementById('previewFrame');
+    const previewName = document.getElementById('previewName');
+    const openFullBtn = document.getElementById('openFullBtn');
+    const backHomeBtn = document.getElementById('backHomeBtn');
+    const pageTitle = document.getElementById('pageTitle');
+
+    toggleModeBtn.addEventListener('click', () => {
+      previewMode = !previewMode;
+      toggleModeBtn.textContent = previewMode ? 'モード: 内蔵プレビュー' : 'モード: 直接リンク';
+      toggleModeBtn.classList.toggle('accent', previewMode);
+    });
+
+    function showHome() {
+      viewPreview.classList.add('hide');
+      viewHome.classList.remove('hide');
+      previewFrame.src = 'about:blank';
+      pageTitle.textContent = 'LSPD MDT デザイン選択ポータル';
+    }
+
+    function openPreview(href, title) {
+      viewHome.classList.add('hide');
+      viewPreview.classList.remove('hide');
+      previewName.textContent = title;
+      openFullBtn.href = href;
+      previewFrame.src = href;
+      pageTitle.textContent = title;
+    }
+
+    backHomeBtn.addEventListener('click', showHome);
+    document.querySelector('button.nav[data-view="home"]').addEventListener('click', showHome);
+
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (previewMode) {
+          e.preventDefault();
+          openPreview(card.getAttribute('href'), card.dataset.title || card.textContent.trim());
+        }
+      });
+    });
+  </script>
+</body>
+</html>

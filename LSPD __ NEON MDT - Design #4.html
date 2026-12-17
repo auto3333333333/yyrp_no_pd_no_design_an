@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD // NEON MDT - グラスモーフィズム管理端末</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    colors: {
+                        neon: {
+                            cyan: '#38BDF8',
+                            indigo: '#818CF8',
+                            warn: '#F43F5E',
+                            ok: '#34D399'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030712;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* グラデーションメッシュ背景オーブ */
+        .mesh-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 55%);
+        }
+        .orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(110px);
+            opacity: 0.45;
+            animation: floatOrb 18s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 520px;
+            height: 520px;
+            background: rgba(56, 189, 248, 0.35);
+            top: -120px;
+            left: -80px;
+        }
+        .orb-2 {
+            width: 480px;
+            height: 480px;
+            background: rgba(129, 140, 248, 0.32);
+            bottom: -100px;
+            right: -60px;
+            animation-delay: -6s;
+        }
+        .orb-3 {
+            width: 380px;
+            height: 380px;
+            background: rgba(14, 165, 233, 0.25);
+            top: 40%;
+            left: 55%;
+            animation-delay: -12s;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.08); }
+        }
+
+        /* グラスモーフィズム共通クラス */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+        .glass-strong {
+            background: rgba(10, 18, 36, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* カードのホバー発光アニメーション */
+        .officer-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease,
+                        background-color 0.25s ease;
+        }
+        .officer-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.2);
+        }
+
+        /* カスタムレンジスライダー */
+        input[type="range"].neon-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+            outline: none;
+        }
+        input[type="range"].neon-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: #38BDF8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+            cursor: pointer;
+            border: 2px solid #030712;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].neon-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* モーダル開閉トランジション */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: scale(0.95) translateY(12px);
+            opacity: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .modal-backdrop.open .modal-panel {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* レーダーチャートポリゴンのスムーズ遷移 */
+        #radar-polygon {
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* スクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
+
+    <!-- 背景グラデーションメッシュ -->
+    <div class="mesh-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- トースト通知コンテナ -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- メインコンテンツラッパー -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-16">
+
+        <!-- 1. フローティングナビゲーションバー（ピル型ガラスバー） -->
+        <header class="sticky top-4 z-30 mb-8 flex justify-center">
+            <nav class="glass rounded-full px-3 sm:px-5 py-2.5 w-full max-w-5xl flex flex-col lg:flex-row items-center justify-between gap-3">
+                <!-- ロゴ -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 flex items-center justify-center shadow-[0_0_16px_rgba(56,189,248,0.5)]">
+                        <i class="fa-solid fa-shield-halved text-slate-950 text-sm"></i>
+                    </div>
+                    <span class="font-mono font-bold text-sm tracking-wider bg-gradient-to-r from-sky-300 via-white to-indigo-300 bg-clip-text text-transparent">
+                        LSPD // NEON MDT
+                    </span>
+                </div>
+
+                <!-- フィルターボタン群 -->
+                <div id="filter-bar" class="flex flex-wrap items-center justify-center gap-1">
+                    <button data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-sky-400/20 text-sky-300 border border-sky-400/40 shadow-[0_0_12px_rgba(56,189,248,0.2)]">
+                        すべて
+                    </button>
+                    <button data-filter="パトロール" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white border border-transparent hover:bg-white/5">
+                        パトロール
+                    </button>
+                    <button data-filter="捜査課" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white border border-transparent hover:bg-white/5">
+                        捜査課
+                    </button>
+                    <button data-filter="交通課" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white border border-transparent hover:bg-white/5">
+                        交通課
+                    </button>
+                    <button data-filter="要指導" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-rose-300/90 hover:text-rose-200 border border-transparent hover:bg-rose-500/10">
+                        要指導
+                    </button>
+                </div>
+
+                <!-- 検索バー -->
+                <div class="relative w-full lg:w-56 shrink-0">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="search-input" type="text" placeholder="名前・コールサイン検索..."
+                        class="w-full rounded-full bg-white/5 border border-white/10 pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/60 focus:bg-white/10 transition-all">
+                </div>
+            </nav>
+        </header>
+
+        <!-- 2. 上部ミニKPIガラスチップ -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+            <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium text-slate-400">総隊員数</p>
+                    <p id="kpi-total" class="font-mono text-2xl font-bold text-white mt-0.5">8</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium text-slate-400">オンライン</p>
+                    <p class="font-mono text-2xl font-bold text-emerald-400 mt-0.5 flex items-center gap-2">
+                        <span id="kpi-online">5</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34D399]"></span>
+                    </p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium text-slate-400">平均スコア</p>
+                    <p id="kpi-avg" class="font-mono text-2xl font-bold text-sky-300 mt-0.5">4.1</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-indigo-400/10 border border-indigo-400/20 flex items-center justify-center text-indigo-400">
+                    <i class="fa-solid fa-chart-radar"></i>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium text-slate-400">評価更新件数</p>
+                    <p id="kpi-updates" class="font-mono text-2xl font-bold text-indigo-300 mt-0.5">11</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-300">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 隊員プロフィールカードのレスポンシブグリッド -->
+        <main>
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                    <span class="w-1.5 h-4 rounded-full bg-gradient-to-b from-sky-400 to-indigo-400"></span>
+                    隊員プロフィール一覧
+                </h2>
+                <span id="visible-count" class="font-mono text-xs text-slate-400">8 / 8 表示中</span>
+            </div>
+
+            <div id="officer-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- JavaScriptで動的生成 -->
+            </div>
+
+            <div id="empty-state" class="hidden glass rounded-2xl py-16 text-center mt-4">
+                <i class="fa-solid fa-user-slash text-3xl text-slate-500 mb-3"></i>
+                <p class="text-sm text-slate-300">条件に一致する隊員が見つかりませんでした。</p>
+                <p class="text-xs text-slate-500 mt-1">検索キーワードまたはフィルターを変更してください。</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- 4. カードクリックで開くガラスモーダル（詳細＆評価入力） -->
+    <div id="detail-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm">
+        <div class="modal-panel glass-strong rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+
+            <!-- モーダルヘッダー -->
+            <div class="px-5 sm:px-7 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div id="modal-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/30 to-indigo-500/30 border border-sky-400/40 flex items-center justify-center font-bold text-lg text-white shrink-0">
+                        --
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 id="modal-name" class="text-lg font-bold text-white truncate">--</h3>
+                            <span id="modal-callsign" class="font-mono text-xs px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300">--</span>
+                            <span id="modal-status-badge" class="text-[11px] px-2 py-0.5 rounded-full font-medium">--</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            <span id="modal-rank">--</span> ・ <span id="modal-dept">--</span>
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- モーダル本文（2カラム） -->
+            <div class="flex-1 overflow-y-auto p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 左カラム：SVGレーダーチャート ＋ 履歴タイムライン -->
+                <div class="lg:col-span-6 space-y-6">
+                    <!-- レーダーチャートカード -->
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-5 flex flex-col items-center">
+                        <div class="w-full flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-300">5項目ステータス分析</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-[11px] text-slate-400">総合</span>
+                                <span id="modal-avg-score" class="font-mono text-xl font-bold text-sky-300">0.0</span>
+                                <span class="font-mono text-[11px] text-slate-500">/ 5.0</span>
+                            </div>
+                        </div>
+                        <!-- 五角形SVGレーダーチャート -->
+                        <svg id="radar-svg" viewBox="0 0 320 280" class="w-full max-w-[300px] h-auto overflow-visible">
+                            <defs>
+                                <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.48" />
+                                    <stop offset="100%" stop-color="#818CF8" stop-opacity="0.35" />
+                                </linearGradient>
+                                <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <g id="radar-grid"></g>
+                            <polygon id="radar-polygon" points="160,140 160,140 160,140 160,140 160,140"
+                                fill="url(#radarGrad)" stroke="#38BDF8" stroke-width="2" filter="url(#neonGlow)" />
+                            <g id="radar-dots"></g>
+                            <g id="radar-labels"></g>
+                        </svg>
+                    </div>
+
+                    <!-- 過去評価履歴タイムライン -->
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-xs font-semibold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
+                                評価履歴タイムライン
+                            </h4>
+                            <span id="modal-history-count" class="font-mono text-[11px] text-slate-400">0件</span>
+                        </div>
+                        <div id="modal-history" class="space-y-3 border-l border-white/15 pl-4 ml-1.5 max-h-60 overflow-y-auto pr-1">
+                            <!-- JSで描画 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右カラム：スライダー式クイック評価フォーム -->
+                <div class="lg:col-span-6">
+                    <form id="eval-form" class="rounded-2xl bg-white/5 border border-white/10 p-5 space-y-5 h-full flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <h4 class="text-sm font-semibold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-sky-400"></i>
+                                    クイック評価入力
+                                </h4>
+                                <span class="text-[11px] font-mono text-sky-300/90 bg-sky-400/10 px-2 py-0.5 rounded-full">
+                                    プレビュー連動
+                                </span>
+                            </div>
+
+                            <!-- 5項目スライダー -->
+                            <div id="form-sliders" class="space-y-3.5">
+                                <!-- JSで生成 -->
+                            </div>
+
+                            <!-- 評価種別 / コメント -->
+                            <div class="space-y-2.5 pt-2">
+                                <label class="block text-xs font-medium text-slate-300">評価コメント・指導内容</label>
+                                <textarea id="eval-comment" rows="3" required placeholder="無線報告の簡潔さや追跡時の安全性、RPの良かった点などを入力..."
+                                    class="w-full rounded-xl bg-slate-950/60 border border-white/10 p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 transition-colors resize-none"></textarea>
+                            </div>
+
+                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                                <input id="eval-warn-flag" type="checkbox" class="rounded bg-slate-950 border-white/20 text-rose-500 focus:ring-0">
+                                <span>この隊員を「要指導」フラグにマークする</span>
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 rounded-xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-sky-400 to-indigo-400 hover:from-sky-300 hover:to-indigo-300 shadow-[0_0_24px_rgba(56,189,248,0.35)] hover:shadow-[0_0_32px_rgba(56,189,248,0.55)] transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            評価を送信してリアルタイム更新
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 5項目の定義
+        const METRICS = [
+            { key: 'radio', label: '無線' },
+            { key: 'driving', label: '運転' },
+            { key: 'knowledge', label: '知識' },
+            { key: 'rp', label: 'RP' },
+            { key: 'teamwork', label: '協調性' }
+        ];
+
+        // 8名分のリアルな日本語モックデータ
+        let officers = [
+            {
+                id: 'p-1',
+                name: '黒崎 蓮',
+                callsign: '1A-04',
+                rank: '巡査部長',
+                dept: 'パトロール',
+                online: true,
+                needsGuidance: false,
+                metrics: { radio: 4.8, driving: 4.5, knowledge: 4.7, rp: 4.6, teamwork: 4.9 },
+                history: [
+                    { date: '2026/12/17', by: '上官・神谷', score: 4.7, comment: '大規模事案での無線統制が非常に冷静で、若手隊員への指示も的確。', isWarn: false },
+                    { date: '2026/12/08', by: '上官・神谷', score: 4.6, comment: 'シフト交代時の引き継ぎ書類が丁寧で漏れがない。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-2',
+                name: '白石 紬',
+                callsign: '2D-11',
+                rank: '警部補',
+                dept: '捜査課',
+                online: true,
+                needsGuidance: false,
+                metrics: { radio: 4.5, driving: 3.9, knowledge: 4.9, rp: 4.8, teamwork: 4.4 },
+                history: [
+                    { date: '2026/12/16', by: '副署長・天野', score: 4.5, comment: '取り調べのRPと証拠保全の正確さが署内トップクラス。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-3',
+                name: '東雲 翼',
+                callsign: '3T-07',
+                rank: '上級巡査',
+                dept: '交通課',
+                online: true,
+                needsGuidance: false,
+                metrics: { radio: 4.2, driving: 4.9, knowledge: 4.1, rp: 4.3, teamwork: 4.0 },
+                history: [
+                    { date: '2026/12/15', by: '上官・神谷', score: 4.3, comment: '高速追跡時の安全性と車間距離の取り方が抜群。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-4',
+                name: '雨宮 涼太',
+                callsign: '1A-19',
+                rank: '巡査',
+                dept: 'パトロール',
+                online: true,
+                needsGuidance: false,
+                metrics: { radio: 4.0, driving: 4.2, knowledge: 3.8, rp: 4.4, teamwork: 4.1 },
+                history: [
+                    { date: '2026/12/13', by: '巡査部長・黒崎', score: 4.1, comment: '市民からの通報対応が柔らかく、無用なトラブルを回避できている。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-5',
+                name: '桜井 美羽',
+                callsign: '2D-22',
+                rank: '巡査',
+                dept: '捜査課',
+                online: false,
+                needsGuidance: false,
+                metrics: { radio: 4.1, driving: 3.5, knowledge: 4.6, rp: 4.5, teamwork: 4.2 },
+                history: [
+                    { date: '2026/12/12', by: '警部補・白石', score: 4.2, comment: '現場写真の整理とレポート作成スピードが大幅に向上。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-6',
+                name: '霧島 陽翔',
+                callsign: '1A-33',
+                rank: '新人巡査',
+                dept: 'パトロール',
+                online: false,
+                needsGuidance: true,
+                metrics: { radio: 2.6, driving: 3.0, knowledge: 2.4, rp: 3.2, teamwork: 3.3 },
+                history: [
+                    { date: '2026/12/16', by: '巡査部長・黒崎', score: 2.7, comment: '10コードの誤用と単独行動が目立つ。当面は指導員との2マンセルを徹底。', isWarn: true },
+                    { date: '2026/12/04', by: '上官・神谷', score: 3.1, comment: '基礎研修は意欲的。法律規定の再確認が必要。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-7',
+                name: '成瀬 琴音',
+                callsign: '3T-14',
+                rank: '上級巡査',
+                dept: '交通課',
+                online: true,
+                needsGuidance: false,
+                metrics: { radio: 4.4, driving: 4.6, knowledge: 4.2, rp: 4.5, teamwork: 4.6 },
+                history: [
+                    { date: '2026/12/14', by: '副署長・天野', score: 4.5, comment: '検問の配置設計と他課との連携がスムーズで頼りになる。', isWarn: false }
+                ]
+            },
+            {
+                id: 'p-8',
+                name: '橘 颯真',
+                callsign: '3T-28',
+                rank: '巡査',
+                dept: '交通課',
+                online: false,
+                needsGuidance: true,
+                metrics: { radio: 3.1, driving: 3.4, knowledge: 2.8, rp: 2.9, teamwork: 3.0 },
+                history: [
+                    { date: '2026/12/11', by: '上級巡査・東雲', score: 2.9, comment: '追跡中に強引な進路変更があり危険。再講習を受講予定。', isWarn: true }
+                ]
+            }
+        ];
+
+        let currentFilter = 'ALL';
+        let activeOfficerId = null;
+
+        // 平均スコア計算
+        function calcAvg(metrics) {
+            const vals = Object.values(metrics);
+            return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+        }
+
+        // トースト通知
+        function showToast(message, type = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                cyan: 'border-sky-400/50 text-sky-300',
+                warn: 'border-rose-400/50 text-rose-300'
+            };
+            const icons = {
+                cyan: 'fa-circle-check text-sky-400',
+                warn: 'fa-triangle-exclamation text-rose-400'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto glass-strong rounded-2xl px-4 py-3 flex items-center gap-3 text-xs font-medium transition-all duration-300 translate-y-3 opacity-0 border ${styles[type] || styles.cyan}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.cyan} text-sm"></i><span class="text-white">${message}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // KPI更新
+        function updateKPIs() {
+            const total = officers.length;
+            const online = officers.filter(o => o.online).length;
+            const avg = officers.reduce((sum, o) => sum + calcAvg(o.metrics), 0) / total;
+            const updates = officers.reduce((sum, o) => sum + o.history.length, 0);
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-online').textContent = online;
+            document.getElementById('kpi-avg').textContent = avg.toFixed(1);
+            document.getElementById('kpi-updates').textContent = updates;
+        }
+
+        // カードグリッド描画
+        function renderGrid() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = officers.filter(o => {
+                const matchFilter =
+                    currentFilter === 'ALL' ||
+                    (currentFilter === '要指導' ? o.needsGuidance : o.dept === currentFilter);
+                const matchSearch =
+                    !q ||
+                    o.name.toLowerCase().includes(q) ||
+                    o.callsign.toLowerCase().includes(q) ||
+                    o.rank.toLowerCase().includes(q);
+                return matchFilter && matchSearch;
+            });
+
+            document.getElementById('visible-count').textContent = `${filtered.length} / ${officers.length} 表示中`;
+            const grid = document.getElementById('officer-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(o => {
+                    const avg = calcAvg(o.metrics);
+                    const isWarn = o.needsGuidance;
+                    const barColor = isWarn
+                        ? 'from-rose-500 to-amber-400'
+                        : avg >= 4.2
+                            ? 'from-sky-400 to-emerald-400'
+                            : 'from-sky-400 to-indigo-400';
+                    const scoreText = isWarn ? 'text-rose-400' : avg >= 4.2 ? 'text-sky-300' : 'text-indigo-300';
+
+                    return `
+                        <article onclick="openModal('${o.id}')" class="officer-card glass rounded-2xl p-5 cursor-pointer flex flex-col justify-between gap-4 relative overflow-hidden">
+                            ${isWarn ? '<div class="absolute top-0 right-0 px-2.5 py-0.5 text-[10px] font-bold bg-rose-500/20 text-rose-300 border-b border-l border-rose-500/30 rounded-bl-xl">要指導</div>' : ''}
+
+                            <div class="flex items-start gap-3.5">
+                                <div class="relative shrink-0">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${isWarn ? 'from-rose-500/30 to-indigo-500/20 border-rose-400/40' : 'from-sky-400/25 to-indigo-500/25 border-sky-400/30'} border flex items-center justify-center font-bold text-lg text-white">
+                                        ${o.name.charAt(0)}
+                                    </div>
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-950 ${o.online ? 'bg-emerald-400 shadow-[0_0_8px_#34D399]' : 'bg-slate-600'}"></span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-bold text-white text-base truncate">${o.name}</h3>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <span class="font-mono text-xs text-sky-300">${o.callsign}</span>
+                                        <span class="text-[11px] text-slate-400">・ ${o.rank}</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5">
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">${o.dept}</span>
+                                        <span class="text-[10px] text-slate-400">${o.online ? 'オンライン' : 'オフライン'}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- スコア＆ミニ評価バー -->
+                            <div class="space-y-2.5 pt-2 border-t border-white/10">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-slate-400">平均評価スコア</span>
+                                    <span class="font-mono text-lg font-bold ${scoreText}">${avg.toFixed(1)}<span class="text-[11px] text-slate-500 font-normal"> / 5.0</span></span>
+                                </div>
+                                <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r ${barColor} transition-all duration-500" style="width: ${(avg / 5) * 100}%"></div>
+                                </div>
+                                <div class="grid grid-cols-5 gap-1 pt-1">
+                                    ${METRICS.map(m => `
+                                        <div class="text-center">
+                                            <p class="text-[9px] text-slate-400">${m.label}</p>
+                                            <p class="font-mono text-[10px] font-semibold text-slate-200">${o.metrics[m.key].toFixed(1)}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+            updateKPIs();
+        }
+
+        // 五角形SVGレーダーチャート描画
+        function drawRadarChart(metrics) {
+            const cx = 160;
+            const cy = 140;
+            const maxR = 92;
+            const levels = [0.2, 0.4, 0.6, 0.8, 1.0];
+
+            const angleFor = (idx) => (Math.PI * 2 * idx) / METRICS.length - Math.PI / 2;
+
+            // グリッド描画
+            const gridEl = document.getElementById('radar-grid');
+            let gridHtml = '';
+            levels.forEach(lv => {
+                const pts = METRICS.map((_, i) => {
+                    const a = angleFor(i);
+                    return `${(cx + Math.cos(a) * maxR * lv).toFixed(1)},${(cy + Math.sin(a) * maxR * lv).toFixed(1)}`;
+                }).join(' ');
+                gridHtml += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" />`;
+            });
+            METRICS.forEach((_, i) => {
+                const a = angleFor(i);
+                const x = cx + Math.cos(a) * maxR;
+                const y = cy + Math.sin(a) * maxR;
+                gridHtml += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />`;
+            });
+            gridEl.innerHTML = gridHtml;
+
+            // ラベル描画
+            const labelsEl = document.getElementById('radar-labels');
+            labelsEl.innerHTML = METRICS.map((m, i) => {
+                const a = angleFor(i);
+                const lx = cx + Math.cos(a) * (maxR + 26);
+                const ly = cy + Math.sin(a) * (maxR + 22);
+                const val = metrics[m.key];
+                return `
+                    <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="600">${m.label}</text>
+                    <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">${val.toFixed(1)}</text>
+                `;
+            }).join('');
+
+            // データポリゴン座標計算
+            const dataPts = METRICS.map((m, i) => {
+                const a = angleFor(i);
+                const r = (metrics[m.key] / 5) * maxR;
+                return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+            });
+
+            const polygon = document.getElementById('radar-polygon');
+            polygon.setAttribute('points', dataPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+
+            const dotsEl = document.getElementById('radar-dots');
+            dotsEl.innerHTML = dataPts.map(p => `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#38BDF8" stroke="#030712" stroke-width="1.5" />
+            `).join('');
+
+            document.getElementById('modal-avg-score').textContent = calcAvg(metrics).toFixed(1);
+        }
+
+        // モーダルを開く
+        function openModal(id) {
+            const o = officers.find(item => item.id === id);
+            if (!o) return;
+            activeOfficerId = id;
+
+            document.getElementById('modal-avatar').textContent = o.name.charAt(0);
+            document.getElementById('modal-name').textContent = o.name;
+            document.getElementById('modal-callsign').textContent = o.callsign;
+            document.getElementById('modal-rank').textContent = o.rank;
+            document.getElementById('modal-dept').textContent = o.dept;
+
+            const badge = document.getElementById('modal-status-badge');
+            if (o.needsGuidance) {
+                badge.textContent = '要指導';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            } else if (o.online) {
+                badge.textContent = 'オンライン';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-medium bg-emerald-400/15 text-emerald-300 border border-emerald-400/30';
+            } else {
+                badge.textContent = 'オフライン';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-medium bg-white/10 text-slate-300 border border-white/10';
+            }
+
+            // スライダー生成
+            const slidersEl = document.getElementById('form-sliders');
+            slidersEl.innerHTML = METRICS.map(m => `
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-300 font-medium">${m.label}</span>
+                        <span id="slider-val-${m.key}" class="font-mono font-bold text-sky-300">${o.metrics[m.key].toFixed(1)}</span>
+                    </div>
+                    <input type="range" name="${m.key}" min="1" max="5" step="0.1" value="${o.metrics[m.key]}"
+                        class="neon-slider eval-slider-input">
+                </div>
+            `).join('');
+
+            // スライダー操作でレーダーチャートを即時プレビュー更新
+            document.querySelectorAll('.eval-slider-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    const previewMetrics = {};
+                    METRICS.forEach(m => {
+                        const v = parseFloat(document.querySelector(`.eval-slider-input[name="${m.key}"]`).value);
+                        previewMetrics[m.key] = v;
+                        document.getElementById(`slider-val-${m.key}`).textContent = v.toFixed(1);
+                    });
+                    drawRadarChart(previewMetrics);
+                });
+            });
+
+            document.getElementById('eval-warn-flag').checked = o.needsGuidance;
+            document.getElementById('eval-comment').value = '';
+
+            renderHistory(o);
+
+            // モーダル表示＆レーダーアニメーション
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('open');
+
+            // 一旦中心から広げるアニメーション
+            const polygon = document.getElementById('radar-polygon');
+            polygon.setAttribute('points', '160,140 160,140 160,140 160,140 160,140');
+            requestAnimationFrame(() => {
+                setTimeout(() => drawRadarChart(o.metrics), 40);
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('open');
+            activeOfficerId = null;
+        }
+
+        // 背景クリック・ESCキーでモーダルを閉じる
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-modal') closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // 履歴タイムライン描画
+        function renderHistory(o) {
+            const container = document.getElementById('modal-history');
+            document.getElementById('modal-history-count').textContent = `${o.history.length}件`;
+            container.innerHTML = o.history.map(h => `
+                <div class="relative bg-slate-950/50 border border-white/10 rounded-xl p-3">
+                    <span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-3.5 ${h.isWarn ? 'bg-rose-400 shadow-[0_0_8px_#F43F5E]' : 'bg-sky-400 shadow-[0_0_8px_#38BDF8]'}"></span>
+                    <div class="flex items-center justify-between text-[10px] mb-1">
+                        <span class="font-mono text-slate-400">${h.date}</span>
+                        <span class="font-mono font-bold ${h.isWarn ? 'text-rose-300' : 'text-sky-300'}">★ ${Number(h.score).toFixed(1)}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">${h.comment}</p>
+                    <p class="text-[10px] text-slate-400 mt-1.5">評価者: ${h.by}</p>
+                </div>
+            `).join('');
+        }
+
+        // 評価フォーム送信
+        document.getElementById('eval-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const o = officers.find(item => item.id === activeOfficerId);
+            if (!o) return;
+
+            const comment = document.getElementById('eval-comment').value.trim();
+            if (!comment) return;
+
+            METRICS.forEach(m => {
+                o.metrics[m.key] = parseFloat(document.querySelector(`.eval-slider-input[name="${m.key}"]`).value);
+            });
+            const isWarn = document.getElementById('eval-warn-flag').checked;
+            o.needsGuidance = isWarn;
+
+            const newAvg = calcAvg(o.metrics);
+            const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            o.history.unshift({
+                date: today,
+                by: '副署長・天野',
+                score: newAvg,
+                comment,
+                isWarn
+            });
+
+            renderHistory(o);
+            drawRadarChart(o.metrics);
+            renderGrid();
+            document.getElementById('eval-comment').value = '';
+            showToast(`${o.name} (${o.callsign}) の評価を ${newAvg.toFixed(1)} で更新しました`, isWarn ? 'warn' : 'cyan');
+        });
+
+        // フィルターボタンイベント
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    const isWarnBtn = b.dataset.filter === '要指導';
+                    if (b.dataset.filter === currentFilter) {
+                        b.className = isWarnBtn
+                            ? 'filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-rose-500/20 text-rose-300 border border-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.25)]'
+                            : 'filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-sky-400/20 text-sky-300 border border-sky-400/40 shadow-[0_0_12px_rgba(56,189,248,0.2)]';
+                    } else {
+                        b.className = isWarnBtn
+                            ? 'filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-rose-300/90 hover:text-rose-200 border border-transparent hover:bg-rose-500/10'
+                            : 'filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white border border-transparent hover:bg-white/5';
+                    }
+                });
+                renderGrid();
+            });
+        });
+
+        // 検索イベント
+        document.getElementById('search-input').addEventListener('input', renderGrid);
+
+        // 初期描画
+        renderGrid();
+    </script>
+</body>
+</html>
