@@ -12,18 +12,12 @@
   概要・隊員管理・昇進審査・指令／通報の4画面を切り替えられ、検索や状態変更、審査判定も試せます。</p>
   <div class="stats">
     <div class="stat"><b>15</b><span>デザイン案</span></div>
-    <div class="stat"><b>5</b><span>既存案（元ファイル）</span></div>
-    <div class="stat"><b>10</b><span>新規案</span></div>
     <div class="stat"><b>4</b><span>各案の画面数</span></div>
   </div>
 </header>
-<div class="note"><div><b>既存5案について:</b> 元のHTMLファイルをそのまま収録しています（Hubへ戻るボタンだけ追加）。
-このHub自体の見た目は、受け取った <b>style.css</b> のデザイン（濃灰パネル×青アクセント #49ACED、角丸12px）に合わせています。
-なお既存 #1〜#4 はTailwind等のCDNを使うため、プレビュー表示にはインターネット接続が必要です。</div></div>
+<div class="note"><div>全15案をひとつの一覧にまとめています。気に入った案は「★ お気に入り」へ、迷ったら「比較に追加」で最大3案まで並べて見比べられます。一部の案はCDNを使うため、プレビュー表示にはインターネット接続が必要です。</div></div>
 <div class="controls"><div class="controls-in">
   <button data-filter="all" aria-pressed="true">すべて 15案</button>
-  <button data-filter="existing" aria-pressed="false">既存 5案</button>
-  <button data-filter="new" aria-pressed="false">新規 10案</button>
   <button data-filter="fav" aria-pressed="false">★ お気に入り</button>
   <input id="q" type="search" placeholder="デザイン名・用途・雰囲気で検索" aria-label="デザインを検索">
   <select id="sort" aria-label="並び替え"><option value="order">おすすめ順</option>
@@ -31,14 +25,14 @@
   <span id="count" aria-live="polite"></span>
 </div></div>
 <main>
-  <section class="group-block"><h2 class="section">既存の5案</h2>
-  <p class="section-sub">Claudeで作っていた5案。元ファイルそのままなので、作り込みの度合いも含めて新規10案と比較できます。</p>
+  <section class="group-block"><h2 class="section">デザイン案 全15案</h2>
+  <p class="section-sub">方向性の違う15案を、デザイン01から15まで通し番号で並べています。タブレット型に固執せず、すべて「見やすさ」を意識した案です。</p>
   <div class="grid"><article class="card" data-id="existing-01" data-group="existing"
       data-title="LSPD Command MDT" data-file="designs/existing-01-command-mdt.html" data-read="4" data-order="0">
-    <div class="preview"><span class="badge-no">既存 #1</span>
+    <div class="preview"><span class="badge-no">デザイン 01</span>
       <iframe loading="lazy" title="LSPD Command MDT プレビュー" src="designs/existing-01-command-mdt.html"></iframe></div>
-    <div class="body"><div><h3>LSPD Command MDT</h3><div class="sub">Design #1 / 上官用管理端末</div></div>
-      <p class="desc">元ファイルそのまま収録。隊員一覧・評価シート作成・昇進審査キュー・指導／警告ログ・システム設定を備えた上官用MDT。</p>
+    <div class="body"><div><h3>LSPD Command MDT</h3><div class="sub">上官用管理端末</div></div>
+      <p class="desc">隊員一覧・評価シート作成・昇進審査キュー・指導／警告ログ・システム設定を備えた上官用MDT。</p>
       <div class="tags"><span class="tag">ダーク</span><span class="tag">指揮</span><span class="tag">王道</span></div>
       <div class="meta">向いている用途: 幹部・指揮官の常時表示<br>雰囲気: 重厚 / 見やすさ: ★★★★☆</div>
       <div class="actions"><a class="open" href="designs/existing-01-command-mdt.html">この案を開いて触る</a>
@@ -47,10 +41,10 @@
     </div></article>
 <article class="card" data-id="existing-02" data-group="existing"
       data-title="LSPD TAC-CMD" data-file="designs/existing-02-tac-cmd.html" data-read="5" data-order="1">
-    <div class="preview"><span class="badge-no">既存 #2</span>
+    <div class="preview"><span class="badge-no">デザイン 02</span>
       <iframe loading="lazy" title="LSPD TAC-CMD プレビュー" src="designs/existing-02-tac-cmd.html"></iframe></div>
-    <div class="body"><div><h3>LSPD TAC-CMD</h3><div class="sub">Design #2 / 統合人員評価コンソール</div></div>
-      <p class="desc">元ファイルそのまま収録。戦術コンソール風の画面で隊員を選択し、人員評価を行う硬派な案。</p>
+    <div class="body"><div><h3>LSPD TAC-CMD</h3><div class="sub">統合人員評価コンソール</div></div>
+      <p class="desc">戦術コンソール風の画面で隊員を選択し、人員評価を行う硬派な案。</p>
       <div class="tags"><span class="tag">人事</span><span class="tag">審査</span><span class="tag">表中心</span></div>
       <div class="meta">向いている用途: 昇進審査・人事管理<br>雰囲気: 実務 / 見やすさ: ★★★★★</div>
       <div class="actions"><a class="open" href="designs/existing-02-tac-cmd.html">この案を開いて触る</a>
@@ -59,10 +53,10 @@
     </div></article>
 <article class="card" data-id="existing-03" data-group="existing"
       data-title="LSPD Personnel" data-file="designs/existing-03-personnel.html" data-read="5" data-order="2">
-    <div class="preview"><span class="badge-no">既存 #3</span>
+    <div class="preview"><span class="badge-no">デザイン 03</span>
       <iframe loading="lazy" title="LSPD Personnel プレビュー" src="designs/existing-03-personnel.html"></iframe></div>
-    <div class="body"><div><h3>LSPD Personnel</h3><div class="sub">Design #3 / Modern Light</div></div>
-      <p class="desc">元ファイルそのまま収録。明るいモダンライトで隊員評価リストを見せる上官管理ポータル。</p>
+    <div class="body"><div><h3>LSPD Personnel</h3><div class="sub">Modern Light・上官管理ポータル</div></div>
+      <p class="desc">明るいモダンライトで隊員評価リストを見せる上官管理ポータル。</p>
       <div class="tags"><span class="tag">ライト</span><span class="tag">隊員</span><span class="tag">カード</span></div>
       <div class="meta">向いている用途: 隊員一覧・所属確認<br>雰囲気: 明快 / 見やすさ: ★★★★★</div>
       <div class="actions"><a class="open" href="designs/existing-03-personnel.html">この案を開いて触る</a>
@@ -71,10 +65,10 @@
     </div></article>
 <article class="card" data-id="existing-04" data-group="existing"
       data-title="LSPD NEON MDT" data-file="designs/existing-04-neon-mdt.html" data-read="3" data-order="3">
-    <div class="preview"><span class="badge-no">既存 #4</span>
+    <div class="preview"><span class="badge-no">デザイン 04</span>
       <iframe loading="lazy" title="LSPD NEON MDT プレビュー" src="designs/existing-04-neon-mdt.html"></iframe></div>
-    <div class="body"><div><h3>LSPD NEON MDT</h3><div class="sub">Design #4 / グラスモーフィズム</div></div>
-      <p class="desc">元ファイルそのまま収録。ネオン×ガラス質の管理端末で隊員プロフィール一覧を見せる、配信映えする案。</p>
+    <div class="body"><div><h3>LSPD NEON MDT</h3><div class="sub">グラスモーフィズム管理端末</div></div>
+      <p class="desc">ネオン×ガラス質の管理端末で隊員プロフィール一覧を見せる、配信映えする案。</p>
       <div class="tags"><span class="tag">ネオン</span><span class="tag">配信映え</span><span class="tag">ゲーム感</span></div>
       <div class="meta">向いている用途: 配信・ロールプレイ演出<br>雰囲気: 派手 / 見やすさ: ★★★☆☆</div>
       <div class="actions"><a class="open" href="designs/existing-04-neon-mdt.html">この案を開いて触る</a>
@@ -83,21 +77,19 @@
     </div></article>
 <article class="card" data-id="existing-05" data-group="existing"
       data-title="昇進審査・隊員管理ボード" data-file="designs/existing-05-promotion-kanban.html" data-read="4" data-order="4">
-    <div class="preview"><span class="badge-no">既存 #5</span>
+    <div class="preview"><span class="badge-no">デザイン 05</span>
       <iframe loading="lazy" title="昇進審査・隊員管理ボード プレビュー" src="designs/existing-05-promotion-kanban.html"></iframe></div>
-    <div class="body"><div><h3>昇進審査・隊員管理ボード</h3><div class="sub">Design #5 / Command Kanban</div></div>
-      <p class="desc">元ファイルそのまま収録。カンバン形式で昇進審査と隊員管理を進める、5案の中で一番作り込まれた案。</p>
+    <div class="body"><div><h3>昇進審査・隊員管理ボード</h3><div class="sub">Command Kanban</div></div>
+      <p class="desc">カンバン形式で昇進審査と隊員管理を進める。カンバンで審査の進み具合が一目で分かる。</p>
       <div class="tags"><span class="tag">戦術</span><span class="tag">指令</span><span class="tag">等幅</span></div>
       <div class="meta">向いている用途: 作戦・指令室ロール<br>雰囲気: 硬派 / 見やすさ: ★★★★☆</div>
       <div class="actions"><a class="open" href="designs/existing-05-promotion-kanban.html">この案を開いて触る</a>
       <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article></div></section>
-  <section class="group-block"><h2 class="section">新規の10案</h2>
-  <p class="section-sub">タブレット型に固執せず、公式ライトから指令室・書類風・夜勤アンバーまで方向性を分けた10案。すべて「見やすさ」を意識しています。</p>
-  <div class="grid"><article class="card" data-id="new-01" data-group="new"
-      data-title="Civic Light" data-file="designs/new-01-civic-light.html" data-read="5" data-order="0">
-    <div class="preview"><span class="badge-no">新規 01</span>
+    </div></article>
+<article class="card" data-id="new-01" data-group="new"
+      data-title="Civic Light" data-file="designs/new-01-civic-light.html" data-read="5" data-order="5">
+    <div class="preview"><span class="badge-no">デザイン 06</span>
       <iframe loading="lazy" title="Civic Light プレビュー" src="designs/new-01-civic-light.html"></iframe></div>
     <div class="body"><div><h3>Civic Light</h3><div class="sub">市庁舎ライト・公式感</div></div>
       <p class="desc">白地に濃紺と赤の差し色。公的機関のWebサイトのような信頼感で、誰が見ても迷わない一番無難で読みやすい案。</p>
@@ -108,8 +100,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-02" data-group="new"
-      data-title="Midnight Glass" data-file="designs/new-02-midnight-glass.html" data-read="4" data-order="1">
-    <div class="preview"><span class="badge-no">新規 02</span>
+      data-title="Midnight Glass" data-file="designs/new-02-midnight-glass.html" data-read="4" data-order="6">
+    <div class="preview"><span class="badge-no">デザイン 07</span>
       <iframe loading="lazy" title="Midnight Glass プレビュー" src="designs/new-02-midnight-glass.html"></iframe></div>
     <div class="body"><div><h3>Midnight Glass</h3><div class="sub">ガラス質・深夜の司令室</div></div>
       <p class="desc">半透明パネルとぼかし光のグラスモーフィズム。タブレット感に寄せず、Webアプリらしい奥行きで魅せる案。</p>
@@ -120,8 +112,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-03" data-group="new"
-      data-title="Dispatch Center" data-file="designs/new-03-dispatch-center.html" data-read="4" data-order="2">
-    <div class="preview"><span class="badge-no">新規 03</span>
+      data-title="Dispatch Center" data-file="designs/new-03-dispatch-center.html" data-read="4" data-order="7">
+    <div class="preview"><span class="badge-no">デザイン 08</span>
       <iframe loading="lazy" title="Dispatch Center プレビュー" src="designs/new-03-dispatch-center.html"></iframe></div>
     <div class="body"><div><h3>Dispatch Center</h3><div class="sub">指令室・3カラム＋マップ</div></div>
       <p class="desc">通報キュー・地図グリッド・無線ログを同時に見せる指令特化。ディスパッチャー役の隊員が一番速く動ける構成。</p>
@@ -132,8 +124,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-04" data-group="new"
-      data-title="Personnel Dossier" data-file="designs/new-04-personnel-dossier.html" data-read="5" data-order="3">
-    <div class="preview"><span class="badge-no">新規 04</span>
+      data-title="Personnel Dossier" data-file="designs/new-04-personnel-dossier.html" data-read="5" data-order="8">
+    <div class="preview"><span class="badge-no">デザイン 09</span>
       <iframe loading="lazy" title="Personnel Dossier プレビュー" src="designs/new-04-personnel-dossier.html"></iframe></div>
     <div class="body"><div><h3>Personnel Dossier</h3><div class="sub">人事ファイル・紙の書類風</div></div>
       <p class="desc">クリーム色の紙とセリフ体で、隊員ファイルを開く感覚に。昇進審査や経歴確認のロールプレイと相性が良い案。</p>
@@ -144,8 +136,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-05" data-group="new"
-      data-title="Swiss Minimal" data-file="designs/new-05-swiss-minimal.html" data-read="5" data-order="4">
-    <div class="preview"><span class="badge-no">新規 05</span>
+      data-title="Swiss Minimal" data-file="designs/new-05-swiss-minimal.html" data-read="5" data-order="9">
+    <div class="preview"><span class="badge-no">デザイン 10</span>
       <iframe loading="lazy" title="Swiss Minimal プレビュー" src="designs/new-05-swiss-minimal.html"></iframe></div>
     <div class="body"><div><h3>Swiss Minimal</h3><div class="sub">白黒赤・タイポグラフィ</div></div>
       <p class="desc">装飾を削り、大きな文字と罫線だけで組むスイス式。情報の優先順位がはっきりし、長時間見ても疲れにくい案。</p>
@@ -156,8 +148,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-06" data-group="new"
-      data-title="Coastal Patrol" data-file="designs/new-06-coastal-patrol.html" data-read="5" data-order="5">
-    <div class="preview"><span class="badge-no">新規 06</span>
+      data-title="Coastal Patrol" data-file="designs/new-06-coastal-patrol.html" data-read="5" data-order="10">
+    <div class="preview"><span class="badge-no">デザイン 11</span>
       <iframe loading="lazy" title="Coastal Patrol プレビュー" src="designs/new-06-coastal-patrol.html"></iframe></div>
     <div class="body"><div><h3>Coastal Patrol</h3><div class="sub">海岸パトロール・ティール</div></div>
       <p class="desc">海沿いの街らしいティールと砂色。明るく親しみやすいので、新人隊員でも圧を感じず使える案。</p>
@@ -168,8 +160,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-07" data-group="new"
-      data-title="Night Shift Amber" data-file="designs/new-07-night-shift-amber.html" data-read="5" data-order="6">
-    <div class="preview"><span class="badge-no">新規 07</span>
+      data-title="Night Shift Amber" data-file="designs/new-07-night-shift-amber.html" data-read="5" data-order="11">
+    <div class="preview"><span class="badge-no">デザイン 12</span>
       <iframe loading="lazy" title="Night Shift Amber プレビュー" src="designs/new-07-night-shift-amber.html"></iframe></div>
     <div class="body"><div><h3>Night Shift Amber</h3><div class="sub">夜勤アンバー・高コントラスト</div></div>
       <p class="desc">真っ黒に近い背景へ琥珀色の文字。夜の配信・暗い部屋でも眩しくなく、重要情報だけが浮かび上がる案。</p>
@@ -180,8 +172,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-08" data-group="new"
-      data-title="Metro Blocks" data-file="designs/new-08-metro-blocks.html" data-read="4" data-order="7">
-    <div class="preview"><span class="badge-no">新規 08</span>
+      data-title="Metro Blocks" data-file="designs/new-08-metro-blocks.html" data-read="4" data-order="12">
+    <div class="preview"><span class="badge-no">デザイン 13</span>
       <iframe loading="lazy" title="Metro Blocks プレビュー" src="designs/new-08-metro-blocks.html"></iframe></div>
     <div class="body"><div><h3>Metro Blocks</h3><div class="sub">色ブロック・ベントー</div></div>
       <p class="desc">色面と大きな数字で情報を区切るベントーグリッド。一目で「今どこが忙しいか」が分かる、元気な案。</p>
@@ -192,8 +184,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-09" data-group="new"
-      data-title="Field Compact" data-file="designs/new-09-field-compact.html" data-read="5" data-order="8">
-    <div class="preview"><span class="badge-no">新規 09</span>
+      data-title="Field Compact" data-file="designs/new-09-field-compact.html" data-read="5" data-order="13">
+    <div class="preview"><span class="badge-no">デザイン 14</span>
       <iframe loading="lazy" title="Field Compact プレビュー" src="designs/new-09-field-compact.html"></iframe></div>
     <div class="body"><div><h3>Field Compact</h3><div class="sub">現場用・大きなボタン</div></div>
       <p class="desc">ボタンと文字を大きくし、片手・短時間の操作に最適化。現場の隊員が通報確認と状態変更だけを速く行う案。</p>
@@ -204,8 +196,8 @@
       <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
     </div></article>
 <article class="card" data-id="new-10" data-group="new"
-      data-title="Executive Analytics" data-file="designs/new-10-executive-analytics.html" data-read="5" data-order="9">
-    <div class="preview"><span class="badge-no">新規 10</span>
+      data-title="Executive Analytics" data-file="designs/new-10-executive-analytics.html" data-read="5" data-order="14">
+    <div class="preview"><span class="badge-no">デザイン 15</span>
       <iframe loading="lazy" title="Executive Analytics プレビュー" src="designs/new-10-executive-analytics.html"></iframe></div>
     <div class="body"><div><h3>Executive Analytics</h3><div class="sub">幹部レポート・グラフ中心</div></div>
       <p class="desc">グラフと週次推移を主役にした幹部向けレポート画面。会議や昇進会議でそのまま見せられる案。</p>
