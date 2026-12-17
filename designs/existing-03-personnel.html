@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD Personnel | 上官管理ポータル</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1E3A8A',
+                            hover: '#1E40AF',
+                            soft: '#EFF6FF'
+                        },
+                        slateBg: '#F8FAFC'
+                    },
+                    boxShadow: {
+                        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03)',
+                        drawer: '-8px 0 32px rgba(15, 23, 42, 0.12)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-feature-settings: "palt";
+        }
+        /* ピル型評価バッジの定義 */
+        .grade-S { background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+        .grade-A { background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+        .grade-B { background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+        .grade-C { background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+        .grade-D { background-color: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+
+        /* ドロワーのスライドアニメーション */
+        #drawer-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+        #drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #drawer-panel {
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #drawer-backdrop.open #drawer-panel {
+            transform: translateX(0);
+        }
+
+        /* クリーンなレンジスライダー */
+        input[type="range"].clean-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: #E2E8F0;
+            outline: none;
+        }
+        input[type="range"].clean-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #1E3A8A;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        input[type="range"].clean-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* スクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-navy">
+
+    <!-- トースト通知コンテナ -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. スリムなトップヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- ブランドロゴ / タイトル -->
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-shield-halved text-base"></i>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-bold text-base tracking-tight text-slate-900">LSPD Personnel</span>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        上官管理ポータル
+                    </span>
+                </div>
+            </div>
+
+            <!-- 検索 / 部署フィルタ / 新規評価ボタン -->
+            <div class="flex items-center gap-2.5 flex-1 justify-end max-w-2xl">
+                <div class="relative flex-1 max-w-xs hidden md:block">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="search-input" type="text" placeholder="名前・コールサイン・バッジ検索..."
+                        class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-navy focus:ring-2 focus:ring-blue-100 transition">
+                </div>
+
+                <select id="dept-filter" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:border-navy focus:ring-2 focus:ring-blue-100 transition hidden sm:block">
+                    <option value="ALL">すべての部署</option>
+                    <option value="パトロール">パトロール</option>
+                    <option value="交通課">交通課</option>
+                    <option value="捜査課">捜査課</option>
+                    <option value="研修中">研修中</option>
+                </select>
+
+                <button onclick="openNewEvalDrawer()" class="inline-flex items-center gap-1.5 bg-navy hover:bg-navy-hover text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition active:scale-[0.98] shrink-0">
+                    <i class="fa-solid fa-plus text-[11px]"></i>
+                    <span>新規評価</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- モバイル用検索・フィルタ -->
+        <div class="flex flex-col sm:flex-row gap-2.5 md:hidden">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="search-input-mobile" type="text" placeholder="名前・コールサイン・バッジ検索..."
+                    class="w-full bg-white border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-navy">
+            </div>
+            <select id="dept-filter-mobile" class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-navy sm:hidden">
+                <option value="ALL">すべての部署</option>
+                <option value="パトロール">パトロール</option>
+                <option value="交通課">交通課</option>
+                <option value="捜査課">捜査課</option>
+                <option value="研修中">研修中</option>
+            </select>
+        </div>
+
+        <!-- 2. サマリーKPIストリップ（4枚のクリーンな白カード） -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium text-slate-500">在籍隊員数</span>
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="kpi-total" class="text-2xl font-bold text-slate-900 tracking-tight">8</span>
+                    <span class="text-xs text-slate-500">名</span>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium text-slate-500">今月の評価件数</span>
+                    <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="kpi-evals-month" class="text-2xl font-bold text-slate-900 tracking-tight">0</span>
+                    <span class="text-xs text-slate-500">件</span>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium text-slate-500">全体平均スコア</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="kpi-avg-score" class="text-2xl font-bold text-slate-900 tracking-tight font-mono">0.0</span>
+                    <span class="text-xs text-slate-400 font-mono">/ 5.0</span>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium text-slate-500">要指導・警告対象</span>
+                    <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="kpi-attention" class="text-2xl font-bold text-amber-700 tracking-tight">0</span>
+                    <span class="text-xs text-slate-500">名</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. メイン隊員一覧テーブル -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h1 class="text-sm font-semibold text-slate-900">隊員評価リスト</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">行をクリックすると右側から詳細・評価入力ドロワーが開きます。</p>
+                </div>
+                <span id="table-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                    8 件
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-6">コールサイン / 隊員名</th>
+                            <th class="py-3.5 px-4">階級・部署</th>
+                            <th class="py-3.5 px-4">ステータス</th>
+                            <th class="py-3.5 px-4">評価タグ (無線 / 運転 / RP)</th>
+                            <th class="py-3.5 px-4 text-right">平均スコア</th>
+                            <th class="py-3.5 px-6 text-right">最終評価日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="officer-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- JavaScriptで描画 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="empty-state" class="hidden py-16 text-center">
+                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <p class="text-sm font-medium text-slate-700">該当する隊員が見つかりませんでした</p>
+                <p class="text-xs text-slate-500 mt-1">検索条件または部署フィルタを変更してみてください。</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 4. スライド式右ドロワー -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex justify-end">
+        <aside id="drawer-panel" class="w-full max-w-lg bg-white h-full shadow-drawer flex flex-col border-l border-slate-200">
+            <!-- ドロワーヘッダー -->
+            <div class="px-6 py-5 border-b border-slate-200 flex items-start justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div id="drawer-avatar" class="w-11 h-11 rounded-full bg-blue-50 border border-blue-200 text-navy flex items-center justify-center font-bold text-sm shrink-0">
+                        --
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="drawer-name" class="text-base font-bold text-slate-900 truncate">--</h2>
+                            <span id="drawer-callsign" class="font-mono text-xs font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">--</span>
+                            <span id="drawer-status-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold">--</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            <span id="drawer-rank">--</span> ・ <span id="drawer-dept">--</span> ・ 平均 <span id="drawer-avg" class="font-mono font-semibold text-slate-900">0.0</span> / 5.0
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition shrink-0" aria-label="閉じる">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- ドロワー内セグメントタブ -->
+            <div class="px-6 pt-4 pb-2 shrink-0">
+                <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-lg border border-slate-200/70">
+                    <button id="tab-btn-form" onclick="switchDrawerTab('form')" class="py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
+                        <i class="fa-regular fa-pen-to-square mr-1.5"></i>評価を入力
+                    </button>
+                    <button id="tab-btn-history" onclick="switchDrawerTab('history')" class="py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>評価履歴 (<span id="drawer-history-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- ドロワー本文（スクロール領域） -->
+            <div class="flex-1 overflow-y-auto px-6 py-4">
+                <!-- タブ1: 評価入力フォーム -->
+                <form id="eval-form" class="space-y-5">
+                    <!-- 「＋新規評価」モード用の隊員セレクタ -->
+                    <div id="officer-select-wrap" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">対象隊員</label>
+                        <select id="drawer-officer-select" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-navy focus:ring-2 focus:ring-blue-100">
+                            <!-- JSで描画 -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">評価カテゴリ</label>
+                        <select id="eval-category" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-navy focus:ring-2 focus:ring-blue-100">
+                            <option value="定期評価">定期評価</option>
+                            <option value="昇進審査">昇進審査</option>
+                            <option value="指導・警告">指導・警告</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-4 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-700">評価項目スコア (1.0 〜 5.0)</span>
+                            <span id="form-preview-avg" class="font-mono text-xs font-semibold text-navy bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                                予想平均: 4.0
+                            </span>
+                        </div>
+                        <div id="eval-sliders" class="space-y-3.5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <!-- JSで生成 -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">上官コメント・所見</label>
+                        <textarea id="eval-comment" rows="4" required placeholder="具体的な対応事例、良かった点、改善が必要な点などを入力してください..."
+                            class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-navy focus:ring-2 focus:ring-blue-100 resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-navy hover:bg-navy-hover text-white font-semibold text-sm py-2.5 rounded-lg shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            評価を保存して反映する
+                        </button>
+                    </div>
+                </form>
+
+                <!-- タブ2: 評価履歴タイムライン -->
+                <div id="history-panel" class="hidden space-y-4">
+                    <div id="history-timeline" class="relative border-l-2 border-slate-200 pl-5 ml-2 space-y-4">
+                        <!-- JSで描画 -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // 評価項目の定義
+        const METRICS = [
+            { key: 'radio', label: '無線対応' },
+            { key: 'driving', label: '運転技術' },
+            { key: 'rp', label: 'RP・対応力' },
+            { key: 'law', label: '知識・規程' }
+        ];
+
+        // 8名のリアルなFiveM LSPD隊員データ
+        let officers = [
+            {
+                id: 'off-1',
+                callsign: '1A-04',
+                badge: '#204',
+                name: '田中 健太',
+                initials: 'KT',
+                rank: '巡査部長',
+                dept: 'パトロール',
+                status: '良好',
+                lastEval: '2026/12/17',
+                metrics: { radio: 4.9, driving: 4.5, rp: 4.8, law: 4.6 },
+                history: [
+                    { date: '2026/12/17', category: '昇進審査', score: 4.7, by: '黒崎 誠一 (#102)', comment: '大規模事案での無線統制が非常に冷静で的確。次期警部補候補として推薦可。' },
+                    { date: '2026/12/03', category: '定期評価', score: 4.6, by: '黒崎 誠一 (#102)', comment: '新人隊員のフォローも丁寧で、署内全体の士気向上に貢献している。' }
+                ]
+            },
+            {
+                id: 'off-2',
+                callsign: '2T-11',
+                badge: '#318',
+                name: '佐藤 翔太',
+                initials: 'SS',
+                rank: '上級巡査',
+                dept: '交通課',
+                status: '良好',
+                lastEval: '2026/12/15',
+                metrics: { radio: 4.2, driving: 4.9, rp: 4.3, law: 4.1 },
+                history: [
+                    { date: '2026/12/15', category: '定期評価', score: 4.4, by: '黒崎 誠一 (#102)', comment: '高速追跡時のライン取りが安全かつ安定しており、市民被害ゼロを継続中。' }
+                ]
+            },
+            {
+                id: 'off-3',
+                callsign: '3D-07',
+                badge: '#289',
+                name: '鈴木 美咲',
+                initials: 'MS',
+                rank: '警部補',
+                dept: '捜査課',
+                status: '良好',
+                lastEval: '2026/12/14',
+                metrics: { radio: 4.4, driving: 3.7, rp: 4.9, law: 4.8 },
+                history: [
+                    { date: '2026/12/14', category: '定期評価', score: 4.5, by: '黒崎 誠一 (#102)', comment: '取り調べRPと証拠書類の正確さがトップクラス。複雑な事案の整理が得意。' }
+                ]
+            },
+            {
+                id: 'off-4',
+                callsign: '1A-19',
+                badge: '#412',
+                name: '高橋 涼',
+                initials: 'RT',
+                rank: '巡査',
+                dept: 'パトロール',
+                status: '標準',
+                lastEval: '2026/12/12',
+                metrics: { radio: 3.8, driving: 4.0, rp: 3.6, law: 3.5 },
+                history: [
+                    { date: '2026/12/12', category: '定期評価', score: 3.7, by: '田中 健太 (#204)', comment: '基本的な巡回業務は問題なし。混雑時の無線報告をもう少し簡潔にまとめられると良い。' }
+                ]
+            },
+            {
+                id: 'off-5',
+                callsign: '2T-22',
+                badge: '#355',
+                name: '渡辺 結衣',
+                initials: 'YW',
+                rank: '上級巡査',
+                dept: '交通課',
+                status: '良好',
+                lastEval: '2026/12/16',
+                metrics: { radio: 4.6, driving: 4.5, rp: 4.4, law: 4.3 },
+                history: [
+                    { date: '2026/12/16', category: '昇進審査', score: 4.5, by: '黒崎 誠一 (#102)', comment: '検問の配置計画と他部署との連携が非常にスムーズ。' }
+                ]
+            },
+            {
+                id: 'off-6',
+                callsign: '3D-15',
+                badge: '#390',
+                name: '小林 大地',
+                initials: 'DK',
+                rank: '巡査',
+                dept: '捜査課',
+                status: '標準',
+                lastEval: '2026/12/09',
+                metrics: { radio: 3.6, driving: 3.3, rp: 4.1, law: 4.2 },
+                history: [
+                    { date: '2026/12/09', category: '定期評価', score: 3.8, by: '鈴木 美咲 (#289)', comment: '現場写真の記録と聞き込みは丁寧。緊急走行時の確認をさらに徹底すること。' }
+                ]
+            },
+            {
+                id: 'off-7',
+                callsign: '1A-31',
+                badge: '#509',
+                name: '伊藤 大輝',
+                initials: 'DI',
+                rank: '新人巡査',
+                dept: '研修中',
+                status: '要指導',
+                lastEval: '2026/12/16',
+                metrics: { radio: 2.5, driving: 2.9, rp: 3.1, law: 2.4 },
+                history: [
+                    { date: '2026/12/16', category: '指導・警告', score: 2.7, by: '田中 健太 (#204)', comment: '10コードの誤用が目立つ。当面は先輩隊員との2マンセル勤務で基礎を再確認する。' }
+                ]
+            },
+            {
+                id: 'off-8',
+                callsign: '2T-28',
+                badge: '#478',
+                name: '山本 颯太',
+                initials: 'SY',
+                rank: '巡査',
+                dept: '交通課',
+                status: '警告',
+                lastEval: '2026/12/11',
+                metrics: { radio: 2.1, driving: 2.8, rp: 2.3, law: 2.0 },
+                history: [
+                    { date: '2026/12/11', category: '指導・警告', score: 2.3, by: '黒崎 誠一 (#102)', comment: '追跡中に強引な進路変更および規定外の発砲があったため厳重注意。再講習を必須とする。' }
+                ]
+            }
+        ];
+
+        let activeOfficerId = null;
+        let isNewEvalMode = false;
+
+        // スコア -> ランク変換 (S / A / B / C / D)
+        function scoreToGrade(score) {
+            if (score >= 4.5) return 'S';
+            if (score >= 4.0) return 'A';
+            if (score >= 3.2) return 'B';
+            if (score >= 2.5) return 'C';
+            return 'D';
+        }
+
+        // 平均スコア算出
+        function calcAvg(metrics) {
+            const vals = Object.values(metrics);
+            return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+        }
+
+        // ステータスピルスタイル
+        function getStatusPillClass(status) {
+            if (status === '良好') return 'grade-S';
+            if (status === '標準') return 'grade-B';
+            if (status === '要指導') return 'grade-C';
+            return 'grade-D';
+        }
+
+        // トースト通知
+        function showToast(message, type = 'ok') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                ok: 'bg-white border-emerald-200 text-slate-800',
+                warn: 'bg-white border-amber-200 text-slate-800'
+            };
+            const icons = {
+                ok: 'fa-circle-check text-emerald-600',
+                warn: 'fa-triangle-exclamation text-amber-600'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.ok}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.ok} text-sm"></i><span>${message}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // KPI更新
+        function updateKPIs() {
+            const total = officers.length;
+            const totalEvals = officers.reduce((sum, o) => sum + o.history.length, 0);
+            const avgAll = officers.reduce((sum, o) => sum + calcAvg(o.metrics), 0) / total;
+            const attention = officers.filter(o => o.status === '要指導' || o.status === '警告').length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-evals-month').textContent = totalEvals;
+            document.getElementById('kpi-avg-score').textContent = avgAll.toFixed(1);
+            document.getElementById('kpi-attention').textContent = attention;
+        }
+
+        // 検索・フィルタ取得
+        function getFilterValues() {
+            const desktopSearch = document.getElementById('search-input').value;
+            const mobileSearch = document.getElementById('search-input-mobile').value;
+            const search = (desktopSearch || mobileSearch).trim().toLowerCase();
+
+            const desktopDept = document.getElementById('dept-filter').value;
+            const mobileDept = document.getElementById('dept-filter-mobile').value;
+            const dept = window.innerWidth < 640 ? mobileDept : desktopDept;
+            return { search, dept };
+        }
+
+        // テーブル描画
+        function renderTable() {
+            const { search, dept } = getFilterValues();
+            const filtered = officers.filter(o => {
+                const matchDept = dept === 'ALL' || o.dept === dept;
+                const matchSearch = !search
+                    || o.name.toLowerCase().includes(search)
+                    || o.callsign.toLowerCase().includes(search)
+                    || o.badge.toLowerCase().includes(search);
+                return matchDept && matchSearch;
+            });
+
+            document.getElementById('table-count').textContent = `${filtered.length} 件`;
+            const tbody = document.getElementById('officer-tbody');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                tbody.innerHTML = filtered.map(o => {
+                    const avg = calcAvg(o.metrics);
+                    const gRadio = scoreToGrade(o.metrics.radio);
+                    const gDrive = scoreToGrade(o.metrics.driving);
+                    const gRp = scoreToGrade(o.metrics.rp);
+
+                    return `
+                        <tr onclick="openOfficerDrawer('${o.id}')" class="hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center shrink-0 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:text-navy transition-colors">
+                                        ${o.initials}
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-semibold text-slate-900">${o.name}</span>
+                                            <span class="font-mono text-[11px] text-slate-400">${o.badge}</span>
+                                        </div>
+                                        <div class="font-mono text-xs text-slate-500 mt-0.5">${o.callsign}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="text-sm font-medium text-slate-800">${o.rank}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">${o.dept}</div>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusPillClass(o.status)}">
+                                    ${o.status}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold grade-${gRadio}">無線: ${gRadio}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold grade-${gDrive}">運転: ${gDrive}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold grade-${gRp}">RP: ${gRp}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4 text-right font-mono">
+                                <span class="text-sm font-bold text-slate-900">${avg.toFixed(1)}</span>
+                                <span class="text-xs text-slate-400"> / 5.0</span>
+                            </td>
+                            <td class="py-4 px-6 text-right font-mono text-xs text-slate-500">
+                                ${o.lastEval}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            updateKPIs();
+        }
+
+        // ドロワー内のヘッダー＆フォーム＆履歴を描画
+        function populateDrawer(o) {
+            const avg = calcAvg(o.metrics);
+            document.getElementById('drawer-avatar').textContent = o.initials;
+            document.getElementById('drawer-name').textContent = o.name;
+            document.getElementById('drawer-callsign').textContent = `${o.callsign} ・ ${o.badge}`;
+            document.getElementById('drawer-rank').textContent = o.rank;
+            document.getElementById('drawer-dept').textContent = o.dept;
+            document.getElementById('drawer-avg').textContent = avg.toFixed(1);
+
+            const pill = document.getElementById('drawer-status-pill');
+            pill.textContent = o.status;
+            pill.className = `inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${getStatusPillClass(o.status)}`;
+
+            // スライダー生成
+            const slidersEl = document.getElementById('eval-sliders');
+            slidersEl.innerHTML = METRICS.map(m => `
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-medium text-slate-700">${m.label}</span>
+                        <span class="flex items-center gap-1.5">
+                            <span id="slider-grade-${m.key}" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold grade-${scoreToGrade(o.metrics[m.key])}">${scoreToGrade(o.metrics[m.key])}</span>
+                            <span id="slider-val-${m.key}" class="font-mono font-semibold text-slate-900 w-7 text-right">${o.metrics[m.key].toFixed(1)}</span>
+                        </span>
+                    </div>
+                    <input type="range" name="${m.key}" min="1" max="5" step="0.1" value="${o.metrics[m.key]}" class="clean-slider eval-slider-input">
+                </div>
+            `).join('');
+
+            const updatePreview = () => {
+                let sum = 0;
+                METRICS.forEach(m => {
+                    const v = parseFloat(document.querySelector(`.eval-slider-input[name="${m.key}"]`).value);
+                    sum += v;
+                    document.getElementById(`slider-val-${m.key}`).textContent = v.toFixed(1);
+                    const g = scoreToGrade(v);
+                    const gEl = document.getElementById(`slider-grade-${m.key}`);
+                    gEl.textContent = g;
+                    gEl.className = `px-1.5 py-0.2 rounded-full text-[10px] font-bold grade-${g}`;
+                });
+                const pAvg = sum / METRICS.length;
+                document.getElementById('form-preview-avg').textContent = `予想平均: ${pAvg.toFixed(1)}`;
+            };
+
+            document.querySelectorAll('.eval-slider-input').forEach(el => {
+                el.addEventListener('input', updatePreview);
+            });
+            updatePreview();
+
+            // 履歴タイムライン描画
+            document.getElementById('drawer-history-count').textContent = o.history.length;
+            const timeline = document.getElementById('history-timeline');
+            timeline.innerHTML = o.history.map(h => {
+                const isWarn = h.category === '指導・警告';
+                const dotClass = isWarn ? 'bg-amber-500' : h.category === '昇進審査' ? 'bg-emerald-500' : 'bg-navy';
+                const badgeClass = isWarn ? 'grade-C' : h.category === '昇進審査' ? 'grade-S' : 'grade-A';
+                return `
+                    <div class="relative bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <span class="w-2.5 h-2.5 rounded-full ${dotClass} absolute -left-[26px] top-4 ring-4 ring-white"></span>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${h.category}</span>
+                            <span class="font-mono text-[11px] text-slate-400">${h.date}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed">${h.comment}</p>
+                        <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>記録者: ${h.by}</span>
+                            <span class="font-mono font-semibold text-slate-800">スコア: ${Number(h.score).toFixed(1)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ドロワーを開く（特定隊員）
+        function openOfficerDrawer(id) {
+            const o = officers.find(item => item.id === id);
+            if (!o) return;
+            activeOfficerId = id;
+            isNewEvalMode = false;
+            document.getElementById('officer-select-wrap').classList.add('hidden');
+            document.getElementById('eval-comment').value = '';
+            populateDrawer(o);
+            switchDrawerTab('form');
+            document.getElementById('drawer-backdrop').classList.add('open');
+        }
+
+        // ドロワーを開く（「＋新規評価」ボタン）
+        function openNewEvalDrawer() {
+            isNewEvalMode = true;
+            const select = document.getElementById('drawer-officer-select');
+            select.innerHTML = officers.map(o => `<option value="${o.id}">${o.callsign} ・ ${o.name} (${o.rank})</option>`).join('');
+            activeOfficerId = activeOfficerId || officers[0].id;
+            select.value = activeOfficerId;
+            document.getElementById('officer-select-wrap').classList.remove('hidden');
+            document.getElementById('eval-comment').value = '';
+            populateDrawer(officers.find(item => item.id === activeOfficerId));
+            switchDrawerTab('form');
+            document.getElementById('drawer-backdrop').classList.add('open');
+        }
+
+        // ドロワー内隊員セレクタ変更
+        document.getElementById('drawer-officer-select').addEventListener('change', (e) => {
+            activeOfficerId = e.target.value;
+            const o = officers.find(item => item.id === activeOfficerId);
+            if (o) populateDrawer(o);
+        });
+
+        // ドロワーを閉じる
+        function closeDrawer() {
+            document.getElementById('drawer-backdrop').classList.remove('open');
+        }
+        document.getElementById('drawer-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'drawer-backdrop') closeDrawer();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDrawer();
+        });
+
+        // ドロワー内タブ切替
+        function switchDrawerTab(tab) {
+            const btnForm = document.getElementById('tab-btn-form');
+            const btnHistory = document.getElementById('tab-btn-history');
+            const formPanel = document.getElementById('eval-form');
+            const historyPanel = document.getElementById('history-panel');
+
+            if (tab === 'form') {
+                btnForm.className = 'py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
+                btnHistory.className = 'py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-900 transition';
+                formPanel.classList.remove('hidden');
+                historyPanel.classList.add('hidden');
+            } else {
+                btnHistory.className = 'py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
+                btnForm.className = 'py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-900 transition';
+                historyPanel.classList.remove('hidden');
+                formPanel.classList.add('hidden');
+            }
+        }
+
+        // 評価フォーム送信
+        document.getElementById('eval-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const o = officers.find(item => item.id === activeOfficerId);
+            if (!o) return;
+
+            const category = document.getElementById('eval-category').value;
+            const comment = document.getElementById('eval-comment').value.trim();
+            if (!comment) return;
+
+            METRICS.forEach(m => {
+                o.metrics[m.key] = parseFloat(document.querySelector(`.eval-slider-input[name="${m.key}"]`).value);
+            });
+            const newAvg = calcAvg(o.metrics);
+
+            // ステータスを自動更新
+            if (category === '指導・警告' && newAvg < 2.5) {
+                o.status = '警告';
+            } else if (category === '指導・警告' || newAvg < 3.2) {
+                o.status = '要指導';
+            } else if (newAvg >= 4.0) {
+                o.status = '良好';
+            } else {
+                o.status = '標準';
+            }
+
+            const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            o.lastEval = today;
+            o.history.unshift({
+                date: today,
+                category,
+                score: newAvg,
+                by: '黒崎 誠一 (#102)',
+                comment
+            });
+
+            document.getElementById('eval-comment').value = '';
+            populateDrawer(o);
+            renderTable();
+            switchDrawerTab('history');
+            showToast(`${o.name} の評価 (${newAvg.toFixed(1)}) を保存しました`, category === '指導・警告' ? 'warn' : 'ok');
+        });
+
+        // 検索・フィルタ同期イベント
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            document.getElementById('search-input-mobile').value = e.target.value;
+            renderTable();
+        });
+        document.getElementById('search-input-mobile').addEventListener('input', (e) => {
+            document.getElementById('search-input').value = e.target.value;
+            renderTable();
+        });
+        document.getElementById('dept-filter').addEventListener('change', (e) => {
+            document.getElementById('dept-filter-mobile').value = e.target.value;
+            renderTable();
+        });
+        document.getElementById('dept-filter-mobile').addEventListener('change', (e) => {
+            document.getElementById('dept-filter').value = e.target.value;
+            renderTable();
+        });
+
+        // 初期描画
+        renderTable();
+    </script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;
+background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;
+padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

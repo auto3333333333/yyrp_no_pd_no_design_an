@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD TAC-CMD // 統合人員評価コンソール</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: JetBrains Mono & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                borderRadius: {
+                    none: '0px',
+                    DEFAULT: '0px'
+                },
+                extend: {
+                    colors: {
+                        tac: {
+                            bg: '#0A0A0A',
+                            panel: '#111111',
+                            elevated: '#171717',
+                            border: '#27272A',
+                            amber: '#F59E0B',
+                            amberDim: '#78350F',
+                            red: '#EF4444',
+                            green: '#22C55E',
+                            text: '#F4F4F5',
+                            muted: '#A1A1AA'
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', '"Noto Sans JP"', 'monospace'],
+                        sans: ['"Noto Sans JP"', '"JetBrains Mono"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 角丸完全排除 */
+        * {
+            border-radius: 0 !important;
+        }
+        /* スキャンライン＆微細なグリッド背景 */
+        .tac-bg {
+            background-color: #0A0A0A;
+            background-image:
+                linear-gradient(rgba(39, 39, 42, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(39, 39, 42, 0.25) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+            border-left: 1px solid #27272A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F59E0B;
+        }
+        /* シャープなレンジスライダー */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #27272A;
+            height: 6px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 18px;
+            background: #F59E0B;
+            border: 1px solid #0A0A0A;
+            cursor: pointer;
+        }
+        /* レーダー風コーナーブラケット */
+        .corner-mark {
+            position: relative;
+        }
+        .corner-mark::before,
+        .corner-mark::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: #F59E0B;
+            pointer-events: none;
+        }
+        .corner-mark::before {
+            top: -1px;
+            left: -1px;
+            border-top: 2px solid #F59E0B;
+            border-left: 2px solid #F59E0B;
+        }
+        .corner-mark::after {
+            bottom: -1px;
+            right: -1px;
+            border-bottom: 2px solid #F59E0B;
+            border-right: 2px solid #F59E0B;
+        }
+    </style>
+</head>
+<body class="tac-bg text-tac-text font-mono antialiased h-screen flex flex-col overflow-hidden selection:bg-tac-amber selection:text-black">
+
+    <!-- トースト通知エリア -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 上部ヘッダー -->
+    <header class="bg-tac-panel border-b border-tac-border px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 flex-shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 border border-tac-amber bg-tac-amber/10 flex items-center justify-center text-tac-amber">
+                <i class="fa-solid fa-crosshairs text-lg"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold tracking-widest text-white">LSPD TAC-CMD // 統合人員評価コンソール</h1>
+                    <span class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 border border-tac-border bg-tac-bg text-tac-muted">SYS v2.8</span>
+                </div>
+                <p class="text-[10px] text-tac-muted tracking-wider">OPERATOR: 黒崎 誠一 [副署長 / #102] // AUTH: COMMAND-LEVEL</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- 警戒レベル切替バッジ -->
+            <div class="flex items-center border border-tac-border bg-tac-bg">
+                <span class="text-[10px] text-tac-muted px-2 py-1.5 border-r border-tac-border tracking-wider">警戒レベル</span>
+                <button onclick="setAlertLevel('GREEN')" id="btn-alert-GREEN" class="alert-btn text-[11px] font-bold px-2.5 py-1.5 transition-colors text-tac-muted hover:text-white border-r border-tac-border">
+                    GREEN
+                </button>
+                <button onclick="setAlertLevel('AMBER')" id="btn-alert-AMBER" class="alert-btn text-[11px] font-bold px-2.5 py-1.5 transition-colors bg-tac-amber text-black border-r border-tac-border">
+                    AMBER
+                </button>
+                <button onclick="setAlertLevel('RED')" id="btn-alert-RED" class="alert-btn text-[11px] font-bold px-2.5 py-1.5 transition-colors text-tac-muted hover:text-white">
+                    RED
+                </button>
+            </div>
+
+            <!-- リアルタイムデジタル時計 -->
+            <div class="border border-tac-border bg-tac-bg px-3 py-1 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 bg-tac-green animate-pulse"></span>
+                <span id="digital-clock" class="text-sm font-bold text-tac-amber tracking-widest">00:00:00</span>
+                <span class="text-[10px] text-tac-muted">JST</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KPIステータスバー -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 border-b border-tac-border bg-tac-panel/90 flex-shrink-0">
+        <div class="p-3 border-r border-b lg:border-b-0 border-tac-border flex items-center justify-between">
+            <div>
+                <p class="text-[10px] text-tac-muted tracking-wider uppercase">稼働中ユニット数</p>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-active-units" class="text-2xl font-bold text-tac-green">0</span>
+                    <span id="kpi-total-units" class="text-xs text-tac-muted">/ 0</span>
+                </div>
+            </div>
+            <i class="fa-solid fa-satellite-dish text-xl text-tac-green/50"></i>
+        </div>
+
+        <div class="p-3 lg:border-r border-b lg:border-b-0 border-tac-border flex items-center justify-between">
+            <div>
+                <p class="text-[10px] text-tac-muted tracking-wider uppercase">未処理の評価数</p>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-pending-evals" class="text-2xl font-bold text-tac-amber">0</span>
+                    <span class="text-xs text-tac-muted">件</span>
+                </div>
+            </div>
+            <i class="fa-solid fa-file-signature text-xl text-tac-amber/50"></i>
+        </div>
+
+        <div class="p-3 border-r border-tac-border flex items-center justify-between">
+            <div>
+                <p class="text-[10px] text-tac-muted tracking-wider uppercase">現在の警戒レベル</p>
+                <div class="mt-1">
+                    <span id="kpi-alert-badge" class="inline-block text-xs font-bold px-2 py-0.5 border border-tac-amber bg-tac-amber/15 text-tac-amber tracking-widest">
+                        CODE AMBER
+                    </span>
+                </div>
+            </div>
+            <i id="kpi-alert-icon" class="fa-solid fa-triangle-exclamation text-xl text-tac-amber/60"></i>
+        </div>
+
+        <div class="p-3 flex items-center justify-between">
+            <div>
+                <p class="text-[10px] text-tac-muted tracking-wider uppercase">平均部隊スコア</p>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span id="kpi-avg-score" class="text-2xl font-bold text-white">0.00</span>
+                    <span class="text-xs text-tac-muted">/ 5.00</span>
+                </div>
+            </div>
+            <i class="fa-solid fa-chart-simple text-xl text-tac-muted/60"></i>
+        </div>
+    </section>
+
+    <!-- メインコンテンツ（左：一覧 / 右：戦術詳細コンソール） -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+        <!-- 左側：検索・フィルタ・隊員一覧テーブル -->
+        <main class="flex-1 flex flex-col min-w-0 min-h-0 border-r border-tac-border">
+            <!-- ツールバー -->
+            <div class="p-3 bg-tac-panel border-b border-tac-border flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 flex-shrink-0">
+                <!-- 検索バー -->
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-terminal absolute left-3 top-1/2 -translate-y-1/2 text-tac-amber text-xs"></i>
+                    <input type="text" id="search-input" placeholder="検索: コールサイン / バッジ / 氏名..."
+                        class="w-full bg-tac-bg border border-tac-border pl-8 pr-3 py-1.5 text-xs text-white placeholder-tac-muted focus:outline-none focus:border-tac-amber">
+                </div>
+
+                <!-- 部署フィルタボタン -->
+                <div class="flex flex-wrap gap-1" id="dept-filters">
+                    <button data-dept="ALL" class="dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-amber bg-tac-amber text-black transition-colors">ALL</button>
+                    <button data-dept="PATROL" class="dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-border bg-tac-bg text-tac-muted hover:text-white hover:border-tac-amber transition-colors">PATROL</button>
+                    <button data-dept="SWAT" class="dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-border bg-tac-bg text-tac-muted hover:text-white hover:border-tac-amber transition-colors">SWAT</button>
+                    <button data-dept="TRAFFIC" class="dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-border bg-tac-bg text-tac-muted hover:text-white hover:border-tac-amber transition-colors">TRAFFIC</button>
+                    <button data-dept="DETECTIVE" class="dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-border bg-tac-bg text-tac-muted hover:text-white hover:border-tac-amber transition-colors">DETECTIVE</button>
+                </div>
+            </div>
+
+            <!-- 隊員一覧テーブル -->
+            <div class="flex-1 overflow-auto bg-tac-bg/80">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead class="sticky top-0 bg-tac-panel z-10 border-b border-tac-border">
+                        <tr class="text-[10px] font-bold text-tac-muted uppercase tracking-wider">
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">コールサイン</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">バッジ番号</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">氏名</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">階級</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">部署</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50">ステータス</th>
+                            <th class="py-2.5 px-3 border-r border-tac-border/50 text-right">総合スコア</th>
+                            <th class="py-2.5 px-3">最終評価日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roster-tbody" class="divide-y divide-tac-border text-xs">
+                        <!-- JSで動的描画 -->
+                    </tbody>
+                </table>
+                <div id="roster-empty" class="hidden py-12 text-center text-tac-muted text-xs">
+                    [ NO DATA MATCHED ] 該当する隊員レコードが見つかりません。
+                </div>
+            </div>
+
+            <!-- 下部フッターバー -->
+            <div class="px-3 py-1.5 bg-tac-panel border-t border-tac-border flex items-center justify-between text-[10px] text-tac-muted flex-shrink-0">
+                <span>表示レコード: <span id="record-count" class="text-white font-bold">0</span> 件</span>
+                <span>DATA LINK: <span class="text-tac-green">ENCRYPTED // LOCAL MOCK</span></span>
+            </div>
+        </main>
+
+        <!-- 右側：戦術詳細コンソール -->
+        <aside class="w-full lg:w-[400px] xl:w-[440px] flex-shrink-0 bg-tac-panel flex flex-col min-h-0 overflow-hidden border-t lg:border-t-0 border-tac-border">
+            <!-- パネルヘッダー -->
+            <div class="px-4 py-2.5 bg-tac-bg border-b border-tac-border flex items-center justify-between flex-shrink-0">
+                <span class="text-[11px] font-bold tracking-widest text-tac-amber flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i>
+                    戦術詳細コンソール
+                </span>
+                <span id="detail-badge-top" class="text-[11px] text-tac-muted font-bold">ID: #---</span>
+            </div>
+
+            <!-- スクロール領域 -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+                <!-- 対象隊員プロファイル -->
+                <div class="corner-mark border border-tac-border bg-tac-bg p-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="detail-callsign" class="text-xs font-bold text-black bg-tac-amber px-1.5 py-0.5">--</span>
+                                <span id="detail-dept" class="text-[10px] font-bold text-tac-muted border border-tac-border px-1.5 py-0.5">--</span>
+                            </div>
+                            <h2 id="detail-name" class="text-lg font-bold text-white mt-1.5 tracking-wide">隊員を選択</h2>
+                            <p id="detail-rank" class="text-xs text-tac-muted">--</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="detail-status" class="inline-block text-[10px] font-bold px-2 py-0.5 border">--</span>
+                            <div class="mt-2">
+                                <p class="text-[10px] text-tac-muted">総合スコア</p>
+                                <p id="detail-score-big" class="text-2xl font-bold text-tac-amber leading-none mt-0.5">0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="detail-pending-banner" class="hidden mt-3 px-2 py-1 border border-tac-amber/60 bg-tac-amber/10 text-tac-amber text-[10px] font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        未処理の評価更新が必要です（評価送信で解消）
+                    </div>
+                </div>
+
+                <!-- 項目別評価（シャープなセグメント型バーグラフ） -->
+                <div class="border border-tac-border bg-tac-bg p-3.5">
+                    <div class="flex items-center justify-between border-b border-tac-border pb-2 mb-3">
+                        <h3 class="text-[11px] font-bold text-white tracking-wider">項目別戦術評価 (SEGMENTS)</h3>
+                        <span class="text-[10px] text-tac-muted">MAX: 5.0</span>
+                    </div>
+                    <div id="detail-segments" class="space-y-3">
+                        <!-- JSで10分割セグメントバーを描画 -->
+                    </div>
+                </div>
+
+                <!-- クイック評価入力フォーム -->
+                <form id="quick-eval-form" class="border border-tac-border bg-tac-bg p-3.5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-tac-border pb-2">
+                        <h3 class="text-[11px] font-bold text-tac-amber tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            クイック評価入力
+                        </h3>
+                        <span class="text-[10px] text-tac-muted">即時反映</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-tac-muted mb-1">評価種別</label>
+                            <select id="eval-type" class="w-full bg-tac-panel border border-tac-border px-2 py-1.5 text-xs text-white focus:outline-none focus:border-tac-amber">
+                                <option value="定期評価">定期評価</option>
+                                <option value="戦術訓練">戦術訓練</option>
+                                <option value="昇進推薦">昇進推薦</option>
+                                <option value="警告・指導">警告・指導</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-tac-muted mb-1">評価スコア (1.0 - 5.0)</label>
+                            <input type="number" id="eval-score-num" min="1" max="5" step="0.1" value="4.0"
+                                class="w-full bg-tac-panel border border-tac-border px-2 py-1.5 text-xs text-tac-amber font-bold focus:outline-none focus:border-tac-amber">
+                        </div>
+                    </div>
+
+                    <div>
+                        <input type="range" id="eval-score-slider" min="1" max="5" step="0.1" value="4.0" class="w-full cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-tac-muted mb-1">上官コメント / 指導事項</label>
+                        <textarea id="eval-comment" rows="2" required placeholder="作戦行動・無線規律などの所見を入力..."
+                            class="w-full bg-tac-panel border border-tac-border p-2 text-xs text-white placeholder-tac-muted focus:outline-none focus:border-tac-amber resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-tac-amber hover:bg-amber-400 text-black font-bold text-xs py-2 tracking-widest transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        評価レコードを送信・記録
+                    </button>
+                </form>
+
+                <!-- 評価・指導履歴ログ -->
+                <div class="border border-tac-border bg-tac-bg p-3.5">
+                    <div class="flex items-center justify-between border-b border-tac-border pb-2 mb-3">
+                        <h3 class="text-[11px] font-bold text-white tracking-wider">評価履歴ログ</h3>
+                        <span id="detail-log-count" class="text-[10px] text-tac-muted">0 RECORDS</span>
+                    </div>
+                    <div id="detail-logs" class="space-y-2.5">
+                        <!-- JSで描画 -->
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // 評価項目の定義
+        const METRICS = [
+            { key: 'radio', label: '無線規律' },
+            { key: 'driving', label: '戦術運転' },
+            { key: 'judgment', label: '状況判断' },
+            { key: 'rp', label: 'RP対応' },
+            { key: 'teamwork', label: 'チーム連携' }
+        ];
+
+        // リアルなサンプル隊員データ（8名）
+        let units = [
+            {
+                id: 'u-101',
+                callsign: 'K-01',
+                badge: '#201',
+                name: '神崎 隆志',
+                rank: '警部補 (Lt)',
+                dept: 'SWAT',
+                status: '出動中',
+                lastEval: '2026-12-17',
+                pendingEval: false,
+                metrics: { radio: 4.9, driving: 4.6, judgment: 4.8, rp: 4.7, teamwork: 5.0 },
+                logs: [
+                    { date: '2026-12-17', type: '定期評価', score: 4.8, by: '黒崎 誠一 (#102)', comment: '人質立てこもり事案での突入指揮が完璧。部隊の損害ゼロで鎮圧完了。' },
+                    { date: '2026-12-01', type: '戦術訓練', score: 4.7, by: '黒崎 誠一 (#102)', comment: '夜間CQB訓練にて優れた無線統制を発揮。' }
+                ]
+            },
+            {
+                id: 'u-102',
+                callsign: 'K-04',
+                badge: '#218',
+                name: '真壁 健二',
+                rank: '巡査部長 (Sgt)',
+                dept: 'SWAT',
+                status: '出動中',
+                lastEval: '2026-12-15',
+                pendingEval: false,
+                metrics: { radio: 4.4, driving: 4.5, judgment: 4.3, rp: 4.2, teamwork: 4.6 },
+                logs: [
+                    { date: '2026-12-15', type: '戦術訓練', score: 4.4, by: '神崎 隆志 (#201)', comment: 'ブリーチング後のクリアリング速度が向上している。' }
+                ]
+            },
+            {
+                id: 'u-103',
+                callsign: '1A-12',
+                badge: '#305',
+                name: '藤本 亮太',
+                rank: '上級巡査 (Sr.Off)',
+                dept: 'PATROL',
+                status: '勤務中',
+                lastEval: '2026-12-10',
+                pendingEval: true,
+                metrics: { radio: 4.2, driving: 4.3, judgment: 4.0, rp: 4.5, teamwork: 4.2 },
+                logs: [
+                    { date: '2026-12-10', type: '定期評価', score: 4.2, by: '黒崎 誠一 (#102)', comment: '市民対応のRPが非常に安定している。次回は巡査部長試験の推薦を検討。' }
+                ]
+            },
+            {
+                id: 'u-104',
+                callsign: '2T-07',
+                badge: '#342',
+                name: '橘 奈々',
+                rank: '上級巡査 (Sr.Off)',
+                dept: 'TRAFFIC',
+                status: '勤務中',
+                lastEval: '2026-12-14',
+                pendingEval: false,
+                metrics: { radio: 4.5, driving: 4.9, judgment: 4.2, rp: 4.4, teamwork: 4.1 },
+                logs: [
+                    { date: '2026-12-14', type: '定期評価', score: 4.4, by: '黒崎 誠一 (#102)', comment: '高速追跡時の車両コントロールが極めて正確。インターセプター適性あり。' }
+                ]
+            },
+            {
+                id: 'u-105',
+                callsign: '4D-02',
+                badge: '#289',
+                name: '氷室 蒼',
+                rank: '巡査部長 (Sgt)',
+                dept: 'DETECTIVE',
+                status: '勤務中',
+                lastEval: '2026-12-12',
+                pendingEval: false,
+                metrics: { radio: 4.3, driving: 3.7, judgment: 4.9, rp: 4.8, teamwork: 4.4 },
+                logs: [
+                    { date: '2026-12-12', type: '昇進推薦', score: 4.6, by: '黒崎 誠一 (#102)', comment: '連続強盗グループの資金洗浄ルートを特定。証拠保全書類の精度が高い。' }
+                ]
+            },
+            {
+                id: 'u-106',
+                callsign: '1A-29',
+                badge: '#411',
+                name: '森田 悠真',
+                rank: '巡査 (Off)',
+                dept: 'PATROL',
+                status: '待機',
+                lastEval: '2026-11-29',
+                pendingEval: true,
+                metrics: { radio: 3.2, driving: 3.5, judgment: 3.0, rp: 3.6, teamwork: 3.4 },
+                logs: [
+                    { date: '2026-11-29', type: '警告・指導', score: 2.8, by: '神崎 隆志 (#201)', comment: 'コード3発令時の無線報告が遅延気味。位置情報(ストリート名)を先に伝えること。' }
+                ]
+            },
+            {
+                id: 'u-107',
+                callsign: '2T-19',
+                badge: '#455',
+                name: '斎藤 翼',
+                rank: '新人巡査 (Cadet)',
+                dept: 'TRAFFIC',
+                status: 'オフライン',
+                lastEval: '2026-12-03',
+                pendingEval: true,
+                metrics: { radio: 2.8, driving: 3.1, judgment: 2.6, rp: 3.4, teamwork: 3.3 },
+                logs: [
+                    { date: '2026-12-03', type: '警告・指導', score: 2.5, by: '橘 奈々 (#342)', comment: '検問時の安全確認手順が一部抜け落ちていた。指導員との同乗訓練を継続。' }
+                ]
+            },
+            {
+                id: 'u-108',
+                callsign: '4D-11',
+                badge: '#390',
+                name: '佐々木 澪',
+                rank: '巡査 (Off)',
+                dept: 'DETECTIVE',
+                status: 'オフライン',
+                lastEval: '2026-12-16',
+                pendingEval: false,
+                metrics: { radio: 4.1, driving: 3.8, judgment: 4.4, rp: 4.6, teamwork: 4.3 },
+                logs: [
+                    { date: '2026-12-16', type: '定期評価', score: 4.2, by: '氷室 蒼 (#289)', comment: '取り調べ時の冷静な対話と記録作成が丁寧。' }
+                ]
+            }
+        ];
+
+        let selectedUnitId = units[0].id;
+        let currentDeptFilter = 'ALL';
+        let currentAlertLevel = 'AMBER';
+
+        // 平均スコア計算
+        function calcAvg(metrics) {
+            const vals = Object.values(metrics);
+            return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+        }
+
+        // トースト通知
+        function showToast(msg, level = 'amber') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                amber: 'border-tac-amber text-tac-amber bg-tac-panel',
+                green: 'border-tac-green text-tac-green bg-tac-panel',
+                red: 'border-tac-red text-tac-red bg-tac-panel'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto border px-3.5 py-2.5 text-xs font-bold shadow-2xl flex items-center gap-2 transition-all duration-200 ${styles[level] || styles.amber}`;
+            el.innerHTML = `<i class="fa-solid fa-terminal"></i><span class="text-white">${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
+            }, 3000);
+        }
+
+        // デジタル時計
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('digital-clock').textContent = now.toLocaleTimeString('ja-JP', { hour12: false });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 警戒レベル切替
+        function setAlertLevel(level) {
+            currentAlertLevel = level;
+            const btns = ['GREEN', 'AMBER', 'RED'];
+            btns.forEach(lv => {
+                const btn = document.getElementById(`btn-alert-${lv}`);
+                if (lv === level) {
+                    const bgClass = lv === 'GREEN' ? 'bg-tac-green text-black' : lv === 'AMBER' ? 'bg-tac-amber text-black' : 'bg-tac-red text-white';
+                    btn.className = `alert-btn text-[11px] font-bold px-2.5 py-1.5 transition-colors ${bgClass} ${lv !== 'RED' ? 'border-r border-tac-border' : ''}`;
+                } else {
+                    btn.className = `alert-btn text-[11px] font-bold px-2.5 py-1.5 transition-colors text-tac-muted hover:text-white ${lv !== 'RED' ? 'border-r border-tac-border' : ''}`;
+                }
+            });
+
+            const badge = document.getElementById('kpi-alert-badge');
+            const icon = document.getElementById('kpi-alert-icon');
+            if (level === 'GREEN') {
+                badge.textContent = 'CODE GREEN';
+                badge.className = 'inline-block text-xs font-bold px-2 py-0.5 border border-tac-green bg-tac-green/15 text-tac-green tracking-widest';
+                icon.className = 'fa-solid fa-shield text-xl text-tac-green/70';
+            } else if (level === 'AMBER') {
+                badge.textContent = 'CODE AMBER';
+                badge.className = 'inline-block text-xs font-bold px-2 py-0.5 border border-tac-amber bg-tac-amber/15 text-tac-amber tracking-widest';
+                icon.className = 'fa-solid fa-triangle-exclamation text-xl text-tac-amber/70';
+            } else {
+                badge.textContent = 'CODE RED';
+                badge.className = 'inline-block text-xs font-bold px-2 py-0.5 border border-tac-red bg-tac-red/20 text-tac-red tracking-widest animate-pulse';
+                icon.className = 'fa-solid fa-radiation text-xl text-tac-red';
+            }
+            showToast(`警戒レベルを CODE ${level} に変更しました`, level.toLowerCase());
+        }
+
+        // ステータス表示スタイル
+        function getStatusStyle(status) {
+            if (status === '出動中' || status === '勤務中') return 'border-tac-green text-tac-green bg-tac-green/10';
+            if (status === '待機') return 'border-tac-amber text-tac-amber bg-tac-amber/10';
+            return 'border-tac-border text-tac-muted bg-tac-panel';
+        }
+
+        // スコア色クラス
+        function getScoreTextColor(score) {
+            if (score >= 4.2) return 'text-tac-green';
+            if (score >= 3.2) return 'text-tac-amber';
+            return 'text-tac-red';
+        }
+
+        // KPI更新
+        function updateKPIs() {
+            const active = units.filter(u => u.status === '出動中' || u.status === '勤務中').length;
+            const pending = units.filter(u => u.pendingEval).length;
+            const avgAll = units.reduce((sum, u) => sum + calcAvg(u.metrics), 0) / units.length;
+
+            document.getElementById('kpi-active-units').textContent = active;
+            document.getElementById('kpi-total-units').textContent = `/ ${units.length}`;
+            document.getElementById('kpi-pending-evals').textContent = pending;
+            document.getElementById('kpi-avg-score').textContent = avgAll.toFixed(2);
+        }
+
+        // 隊員一覧テーブル描画
+        function renderRoster() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = units.filter(u => {
+                const matchDept = currentDeptFilter === 'ALL' || u.dept === currentDeptFilter;
+                const matchQ = !q || u.callsign.toLowerCase().includes(q) || u.badge.toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || u.rank.toLowerCase().includes(q);
+                return matchDept && matchQ;
+            });
+
+            document.getElementById('record-count').textContent = filtered.length;
+            const tbody = document.getElementById('roster-tbody');
+            const empty = document.getElementById('roster-empty');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                tbody.innerHTML = filtered.map(u => {
+                    const avg = calcAvg(u.metrics);
+                    const isSelected = u.id === selectedUnitId;
+                    const rowStyle = isSelected
+                        ? 'bg-tac-amber/15 border-l-2 border-l-tac-amber text-white'
+                        : 'hover:bg-tac-elevated border-l-2 border-l-transparent text-tac-text';
+
+                    return `
+                        <tr onclick="selectUnit('${u.id}')" class="cursor-pointer transition-colors ${rowStyle}">
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 font-bold text-tac-amber">
+                                ${u.callsign}
+                                ${u.pendingEval ? '<span class="ml-1.5 inline-block w-1.5 h-1.5 bg-tac-amber" title="未処理評価あり"></span>' : ''}
+                            </td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 text-tac-muted">${u.badge}</td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 font-sans font-medium">${u.name}</td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 text-tac-muted">${u.rank}</td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 text-[11px]">${u.dept}</td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40">
+                                <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 border ${getStatusStyle(u.status)}">${u.status}</span>
+                            </td>
+                            <td class="py-2.5 px-3 border-r border-tac-border/40 text-right font-bold ${getScoreTextColor(avg)}">${avg.toFixed(2)}</td>
+                            <td class="py-2.5 px-3 text-tac-muted text-[11px]">${u.lastEval}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            updateKPIs();
+        }
+
+        // 隊員選択
+        function selectUnit(id) {
+            selectedUnitId = id;
+            renderRoster();
+            renderDetail();
+        }
+
+        // 右側詳細コンソール描画
+        function renderDetail() {
+            const u = units.find(item => item.id === selectedUnitId);
+            if (!u) return;
+
+            const avg = calcAvg(u.metrics);
+            document.getElementById('detail-badge-top').textContent = `BADGE: ${u.badge}`;
+            document.getElementById('detail-callsign').textContent = u.callsign;
+            document.getElementById('detail-dept').textContent = u.dept;
+            document.getElementById('detail-name').textContent = u.name;
+            document.getElementById('detail-rank').textContent = u.rank;
+
+            const statusEl = document.getElementById('detail-status');
+            statusEl.textContent = u.status;
+            statusEl.className = `inline-block text-[10px] font-bold px-2 py-0.5 border ${getStatusStyle(u.status)}`;
+
+            const scoreBig = document.getElementById('detail-score-big');
+            scoreBig.textContent = avg.toFixed(2);
+            scoreBig.className = `text-2xl font-bold leading-none mt-0.5 ${getScoreTextColor(avg)}`;
+
+            const pendingBanner = document.getElementById('detail-pending-banner');
+            if (u.pendingEval) {
+                pendingBanner.classList.remove('hidden');
+            } else {
+                pendingBanner.classList.add('hidden');
+            }
+
+            // 10分割セグメント型バーグラフ
+            const segContainer = document.getElementById('detail-segments');
+            segContainer.innerHTML = METRICS.map(m => {
+                const val = u.metrics[m.key];
+                const filledCount = Math.round((val / 5) * 10);
+                const segColor = val >= 4.2 ? 'bg-tac-green' : val >= 3.2 ? 'bg-tac-amber' : 'bg-tac-red';
+                let segsHtml = '';
+                for (let i = 0; i < 10; i++) {
+                    segsHtml += `<div class="h-3 flex-1 ${i < filledCount ? segColor : 'bg-tac-border/40'}"></div>`;
+                }
+                return `
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="font-sans text-tac-text">${m.label}</span>
+                            <span class="font-bold ${getScoreTextColor(val)}">${val.toFixed(1)}</span>
+                        </div>
+                        <div class="flex gap-1">${segsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 履歴ログ
+            const logsContainer = document.getElementById('detail-logs');
+            document.getElementById('detail-log-count').textContent = `${u.logs.length} RECORDS`;
+            logsContainer.innerHTML = u.logs.map(l => {
+                const isWarn = l.type === '警告・指導';
+                const tagClass = isWarn ? 'border-tac-red text-tac-red bg-tac-red/10' : 'border-tac-amber text-tac-amber bg-tac-amber/10';
+                return `
+                    <div class="border border-tac-border bg-tac-panel p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 border ${tagClass}">${l.type}</span>
+                            <span class="text-[10px] text-tac-muted">${l.date}</span>
+                        </div>
+                        <p class="text-xs font-sans text-tac-text leading-relaxed">${l.comment}</p>
+                        <div class="flex items-center justify-between text-[10px] text-tac-muted pt-1 border-t border-tac-border/50">
+                            <span>記録: ${l.by}</span>
+                            <span class="font-bold ${getScoreTextColor(l.score)}">SCORE: ${Number(l.score).toFixed(1)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 部署フィルタイベント
+        document.querySelectorAll('.dept-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentDeptFilter = btn.dataset.dept;
+                document.querySelectorAll('.dept-btn').forEach(b => {
+                    if (b.dataset.dept === currentDeptFilter) {
+                        b.className = 'dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-amber bg-tac-amber text-black transition-colors';
+                    } else {
+                        b.className = 'dept-btn text-[11px] font-bold px-2.5 py-1.5 border border-tac-border bg-tac-bg text-tac-muted hover:text-white hover:border-tac-amber transition-colors';
+                    }
+                });
+                renderRoster();
+            });
+        });
+
+        // 検索イベント
+        document.getElementById('search-input').addEventListener('input', renderRoster);
+
+        // 数値入力とスライダーの双方向同期
+        const scoreNum = document.getElementById('eval-score-num');
+        const scoreSlider = document.getElementById('eval-score-slider');
+        scoreNum.addEventListener('input', () => {
+            let v = parseFloat(scoreNum.value);
+            if (!isNaN(v)) {
+                v = Math.min(5, Math.max(1, v));
+                scoreSlider.value = v;
+            }
+        });
+        scoreSlider.addEventListener('input', () => {
+            scoreNum.value = Number(scoreSlider.value).toFixed(1);
+        });
+
+        // クイック評価送信
+        document.getElementById('quick-eval-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = units.find(item => item.id === selectedUnitId);
+            if (!u) return;
+
+            const type = document.getElementById('eval-type').value;
+            const score = Math.min(5, Math.max(1, parseFloat(scoreNum.value) || 3.0));
+            const comment = document.getElementById('eval-comment').value.trim();
+            if (!comment) return;
+
+            const today = new Date().toISOString().slice(0, 10);
+            u.lastEval = today;
+            u.pendingEval = false; // 未処理KPI解消
+            u.logs.unshift({
+                date: today,
+                type,
+                score,
+                by: '黒崎 誠一 (#102)',
+                comment
+            });
+
+            // 項目別スコアを更新（移動平均）
+            METRICS.forEach(m => {
+                u.metrics[m.key] = Math.min(5, Math.max(1, +((u.metrics[m.key] * 0.65 + score * 0.35).toFixed(1))));
+            });
+
+            document.getElementById('eval-comment').value = '';
+            renderRoster();
+            renderDetail();
+            showToast(`${u.callsign} ${u.name} の評価レコードを記録しました`, type === '警告・指導' ? 'red' : 'green');
+        });
+
+        // 初期描画
+        renderRoster();
+        renderDetail();
+    </script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;
+background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;
+padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

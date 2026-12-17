@@ -1,595 +1,291 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LSPD MDT Design Hub</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    /* style.css のカラーパレット・角丸・カード・ボタン設計を継承したフルスクリーン版 */
-    :root {
-      --c-bg: 18 18 22;
-      --c-panel: 28 28 34;
-      --c-card: 36 36 44;
-      --c-hover: 48 48 58;
-      --c-bd: 64 64 76;
-      --c-accent: 73 172 237;      /* #49ACED */
-      --c-ok: 34 197 94;
-      --c-danger: 239 68 68;
-      --c-warn: 245 158 11;
-      --c-text: 244 245 248;
-      --c-text2: 191 197 209;
-      --c-muted: 143 150 163;
-
-      --bg: rgb(var(--c-bg));
-      --panel: rgb(var(--c-panel));
-      --card: rgb(var(--c-card));
-      --card2: rgb(var(--c-hover));
-      --hover: rgb(var(--c-bd));
-      --bd: rgb(var(--c-bd));
-      --text: rgb(var(--c-text));
-      --muted: rgb(var(--c-text2));
-      --muted2: rgb(var(--c-muted));
-      --accent: rgb(var(--c-accent));
-      --accent-dim: rgb(var(--c-accent) / .2);
-      --accent-bd: rgb(var(--c-accent) / .3);
-      --ok: rgb(var(--c-ok));
-      --warn: rgb(var(--c-warn));
-      --danger: rgb(var(--c-danger));
-      --radius: 12px;
-      --radius-sm: 8px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
-    }
-
-    html, body {
-      min-height: 100%;
-      width: 100%;
-    }
-
-    body {
-      background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--c-accent) / .10), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--panel); }
-    ::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--card2); }
-
-    @keyframes mjfade {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hide { display: none !important; }
-    .ic { display: inline-block; vertical-align: -.15em; flex-shrink: 0; }
-
-    /* ---------- ヘッダー ---------- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgb(var(--c-panel) / .88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--bd);
-    }
-
-    .topbar-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--accent-bd);
-      background: var(--accent-dim);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: .01em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted2);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* ---------- メインコンテナ ---------- */
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 36px 24px 64px;
-      animation: mjfade .2s ease-out both;
-    }
-
-    .hero {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -.01em;
-      margin-bottom: 6px;
-    }
-
-    .hero p {
-      font-size: 14px;
-      color: var(--muted2);
-      line-height: 1.6;
-    }
-
-    /* ---------- ツールバー（フィルター） ---------- */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .subtabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .subtabs button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--bd);
-      color: var(--muted);
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: background-color .15s, color .15s, border-color .15s;
-    }
-
-    .subtabs button:hover {
-      background: var(--card2);
-      color: var(--text);
-    }
-
-    .subtabs button.on {
-      color: var(--accent);
-      border-color: var(--accent-bd);
-      background: var(--accent-dim);
-    }
-
-    /* ---------- 共通パーツ ---------- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 1px solid var(--bd);
-      background: var(--card2);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background-color .15s, color .15s, border-color .15s;
-    }
-    .btn:hover { background: var(--hover); }
-    .btn.accent { background: var(--accent); color: #fff; border-color: transparent; }
-    .btn.accent:hover { background: rgb(var(--c-accent) / .85); }
-    .btn.sm { padding: 6px 10px; font-size: 12px; gap: 6px; }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 500;
-      border: 1px solid var(--bd);
-      background: var(--card2);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .st-active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-bd); }
-    .st-duty   { background: rgb(var(--c-ok) / .2); color: var(--ok); border-color: rgb(var(--c-ok) / .3); }
-    .st-warn   { background: rgb(var(--c-warn) / .2); color: var(--warn); border-color: rgb(var(--c-warn) / .3); }
-    .st-live   { background: rgb(var(--c-danger) / .2); color: var(--danger); border-color: rgb(var(--c-danger) / .3); }
-
-    h2.sec {
-      font-size: 12px;
-      color: var(--muted2);
-      font-weight: 600;
-      margin: 0 0 12px;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-
-    /* ---------- デザインカードグリッド ---------- */
-    .design-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: background-color .15s, border-color .15s, transform .15s, box-shadow .15s;
-      animation: mjfade .18s ease-out both;
-    }
-
-    .card:hover {
-      background: var(--card2);
-      border-color: var(--accent-bd);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
-    }
-
-    .card.featured {
-      grid-column: span 2;
-    }
-    @media (max-width: 780px) {
-      .card.featured {
-        grid-column: auto;
-      }
-      .design-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .tile {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--bd);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .tile.d1 { color: #49ACED; }
-    .tile.d2 { color: #f59e0b; }
-    .tile.d3 { color: #38bdf8; }
-    .tile.d4 { color: #22d3ee; }
-    .tile.d5 { color: #34d399; }
-
-    .meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .meta .nm {
-      font-size: 16px;
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .meta .sub {
-      font-size: 12px;
-      color: var(--muted2);
-      margin-top: 2px;
-    }
-
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      flex-shrink: 0;
-    }
-
-    .desc {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid rgb(var(--c-bd) / .5);
-      font-size: 12px;
-      color: var(--muted2);
-    }
-
-    .filename {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-family: ui-monospace, 'JetBrains Mono', monospace;
-      font-size: 11px;
-    }
-
-    .open-link {
-      color: var(--accent);
-      font-weight: 600;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* ---------- フッター ---------- */
-    .footer-note {
-      margin-top: 28px;
-      padding: 12px 16px;
-      background: var(--panel);
-      border: 1px solid var(--bd);
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      color: var(--muted2);
-      line-height: 1.6;
-    }
-    .footer-note code {
-      color: var(--text);
-      background: var(--card2);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-family: ui-monospace, 'JetBrains Mono', monospace;
-      font-size: 11px;
-    }
-  </style>
-</head>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSPD Design Hub — 警察管理ページ デザイン15案</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hub.css"></head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="./index.html">
-        <div class="brand-logo">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
-            <path d="M12 8v4"/><path d="M12 16h.01"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">LSPD MDT Design Hub</div>
-          <div class="brand-sub">Los Santos Police Dept. — UI Concept Index</div>
-        </div>
-      </a>
-      <div class="topbar-right">
-        <span class="pill st-duty">● 5 Designs</span>
-        <span class="pill" id="clock">--:--</span>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <div>
-        <h1>MDT デザイン一覧</h1>
-        <p>各カードをクリックすると、対応する LSPD MDT の HTML デザイン画面へ直接移動します。</p>
-      </div>
-    </section>
-
-    <div class="toolbar">
-      <div class="subtabs" id="filterTabs">
-        <button type="button" class="on" data-filter="all">すべて (5)</button>
-        <button type="button" data-filter="dark">ダーク / タクティカル</button>
-        <button type="button" data-filter="light">ライト / モダン</button>
-        <button type="button" data-filter="board">管理ボード</button>
-      </div>
-    </div>
-
-    <h2 class="sec">Available Designs</h2>
-    <div class="design-grid" id="designGrid">
-
-      <!-- Design #1 -->
-      <a class="card" data-cat="dark" href="./LSPD%20Command%20MDT%20-%20Design%20%231.html">
-        <div class="head">
-          <div class="tile d1">
-            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="nm">LSPD Command MDT</div>
-            <div class="sub">Design #1</div>
-          </div>
-          <div class="badges">
-            <span class="pill st-active">#1</span>
-            <span class="pill">Command</span>
-          </div>
-        </div>
-        <p class="desc">指令室・標準コマンド端末向けのデザイン案。</p>
-        <div class="card-foot">
-          <span class="filename">LSPD Command MDT - Design #1.html</span>
-          <span class="open-link">開く →</span>
-        </div>
-      </a>
-
-      <!-- Design #2 -->
-      <a class="card" data-cat="dark" href="./LSPD%20TAC-CMD%20-%20Design%20%232.html">
-        <div class="head">
-          <div class="tile d2">
-            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="nm">LSPD TAC-CMD</div>
-            <div class="sub">Design #2</div>
-          </div>
-          <div class="badges">
-            <span class="pill st-warn">#2</span>
-            <span class="pill">Tactical</span>
-          </div>
-        </div>
-        <p class="desc">戦術指揮（TAC-CMD）に特化したデザイン案。</p>
-        <div class="card-foot">
-          <span class="filename">LSPD TAC-CMD - Design #2.html</span>
-          <span class="open-link">開く →</span>
-        </div>
-      </a>
-
-      <!-- Design #3 -->
-      <a class="card" data-cat="light" href="./LSPD%20Personnel%20-%20Design%20%233%20(Modern%20Light).html">
-        <div class="head">
-          <div class="tile d3">
-            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="nm">LSPD Personnel</div>
-            <div class="sub">Design #3 (Modern Light)</div>
-          </div>
-          <div class="badges">
-            <span class="pill st-duty">#3</span>
-            <span class="pill">Modern Light</span>
-          </div>
-        </div>
-        <p class="desc">明るく視認性の高いライトテーマの人事・隊員管理UI。</p>
-        <div class="card-foot">
-          <span class="filename">LSPD Personnel - Design #3 (Modern Light).html</span>
-          <span class="open-link">開く →</span>
-        </div>
-      </a>
-
-      <!-- Design #4 -->
-      <a class="card" data-cat="dark" href="./LSPD%20__%20NEON%20MDT%20-%20Design%20%234.html">
-        <div class="head">
-          <div class="tile d4">
-            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="nm">LSPD // NEON MDT</div>
-            <div class="sub">Design #4</div>
-          </div>
-          <div class="badges">
-            <span class="pill st-live">#4</span>
-            <span class="pill">Neon</span>
-          </div>
-        </div>
-        <p class="desc">ネオンアクセントを効かせたサイバー風MDTデザイン。</p>
-        <div class="card-foot">
-          <span class="filename">LSPD __ NEON MDT - Design #4.html</span>
-          <span class="open-link">開く →</span>
-        </div>
-      </a>
-
-      <!-- Design #5 -->
-      <a class="card featured" data-cat="board" href="./LSPD%20%E6%98%87%E9%80%B2%E5%AF%A9%E6%9F%BB%E3%83%BB%E9%9A%8A%E5%93%A1%E7%AE%A1%E7%90%86%E3%83%9C%E3%83%BC%E3%83%89%20-%20Design%20%235%20(Kanban).html">
-        <div class="head">
-          <div class="tile d5">
-            <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>
-            </svg>
-          </div>
-          <div class="meta">
-            <div class="nm">LSPD 昇進審査・隊員管理ボード</div>
-            <div class="sub">Design #5 (Kanban)</div>
-          </div>
-          <div class="badges">
-            <span class="pill st-duty">#5</span>
-            <span class="pill">Kanban Board</span>
-          </div>
-        </div>
-        <p class="desc">昇進審査ステータスや隊員の状況を視覚的に管理するカンバンボード形式のUI。</p>
-        <div class="card-foot">
-          <span class="filename">LSPD 昇進審査・隊員管理ボード - Design #5 (Kanban).html</span>
-          <span class="open-link">開く →</span>
-        </div>
-      </a>
-
-    </div>
-
-    <div class="footer-note">
-      各デザインファイル（<code>#1</code> 〜 <code>#5</code>）は、この <code>index.html</code> と同じフォルダに配置してください。
-    </div>
-  </main>
-
-  <script>
-    const clockEl = document.getElementById('clock');
-    const updateClock = () => {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      clockEl.textContent = `${hh}:${mm}`;
-    };
-    updateClock();
-    setInterval(updateClock, 15000);
-
-    const filterTabs = document.querySelectorAll('#filterTabs button');
-    const cards = document.querySelectorAll('#designGrid .card');
-    filterTabs.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterTabs.forEach(b => b.classList.remove('on'));
-        btn.classList.add('on');
-        const f = btn.dataset.filter;
-        cards.forEach(card => {
-          const show = f === 'all' || card.dataset.cat === f;
-          card.classList.toggle('hide', !show);
-        });
-      });
-    });
-  </script>
-</body>
-</html>
+<header>
+  <div class="eyebrow">LOS SANTOS POLICE DEPARTMENT</div>
+  <h1>LSPD Design Hub</h1>
+  <p>FiveMと連携する警察管理ページのデザイン案、全15案。すべての案が実際に開いて触れるページになっています。
+  概要・隊員管理・昇進審査・指令／通報の4画面を切り替えられ、検索や状態変更、審査判定も試せます。</p>
+  <div class="stats">
+    <div class="stat"><b>15</b><span>デザイン案</span></div>
+    <div class="stat"><b>5</b><span>既存案（元ファイル）</span></div>
+    <div class="stat"><b>10</b><span>新規案</span></div>
+    <div class="stat"><b>4</b><span>各案の画面数</span></div>
+  </div>
+</header>
+<div class="note"><div><b>既存5案について:</b> 元のHTMLファイルをそのまま収録しています（Hubへ戻るボタンだけ追加）。
+このHub自体の見た目は、受け取った <b>style.css</b> のデザイン（濃灰パネル×青アクセント #49ACED、角丸12px）に合わせています。
+なお既存 #1〜#4 はTailwind等のCDNを使うため、プレビュー表示にはインターネット接続が必要です。</div></div>
+<div class="controls"><div class="controls-in">
+  <button data-filter="all" aria-pressed="true">すべて 15案</button>
+  <button data-filter="existing" aria-pressed="false">既存 5案</button>
+  <button data-filter="new" aria-pressed="false">新規 10案</button>
+  <button data-filter="fav" aria-pressed="false">★ お気に入り</button>
+  <input id="q" type="search" placeholder="デザイン名・用途・雰囲気で検索" aria-label="デザインを検索">
+  <select id="sort" aria-label="並び替え"><option value="order">おすすめ順</option>
+  <option value="read">見やすさ順</option><option value="name">名前順</option></select>
+  <span id="count" aria-live="polite"></span>
+</div></div>
+<main>
+  <section class="group-block"><h2 class="section">既存の5案</h2>
+  <p class="section-sub">Claudeで作っていた5案。元ファイルそのままなので、作り込みの度合いも含めて新規10案と比較できます。</p>
+  <div class="grid"><article class="card" data-id="existing-01" data-group="existing"
+      data-title="LSPD Command MDT" data-file="designs/existing-01-command-mdt.html" data-read="4" data-order="0">
+    <div class="preview"><span class="badge-no">既存 #1</span>
+      <iframe loading="lazy" title="LSPD Command MDT プレビュー" src="designs/existing-01-command-mdt.html"></iframe></div>
+    <div class="body"><div><h3>LSPD Command MDT</h3><div class="sub">Design #1 / 上官用管理端末</div></div>
+      <p class="desc">元ファイルそのまま収録。隊員一覧・評価シート作成・昇進審査キュー・指導／警告ログ・システム設定を備えた上官用MDT。</p>
+      <div class="tags"><span class="tag">ダーク</span><span class="tag">指揮</span><span class="tag">王道</span></div>
+      <div class="meta">向いている用途: 幹部・指揮官の常時表示<br>雰囲気: 重厚 / 見やすさ: ★★★★☆</div>
+      <div class="actions"><a class="open" href="designs/existing-01-command-mdt.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="existing-02" data-group="existing"
+      data-title="LSPD TAC-CMD" data-file="designs/existing-02-tac-cmd.html" data-read="5" data-order="1">
+    <div class="preview"><span class="badge-no">既存 #2</span>
+      <iframe loading="lazy" title="LSPD TAC-CMD プレビュー" src="designs/existing-02-tac-cmd.html"></iframe></div>
+    <div class="body"><div><h3>LSPD TAC-CMD</h3><div class="sub">Design #2 / 統合人員評価コンソール</div></div>
+      <p class="desc">元ファイルそのまま収録。戦術コンソール風の画面で隊員を選択し、人員評価を行う硬派な案。</p>
+      <div class="tags"><span class="tag">人事</span><span class="tag">審査</span><span class="tag">表中心</span></div>
+      <div class="meta">向いている用途: 昇進審査・人事管理<br>雰囲気: 実務 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/existing-02-tac-cmd.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="existing-03" data-group="existing"
+      data-title="LSPD Personnel" data-file="designs/existing-03-personnel.html" data-read="5" data-order="2">
+    <div class="preview"><span class="badge-no">既存 #3</span>
+      <iframe loading="lazy" title="LSPD Personnel プレビュー" src="designs/existing-03-personnel.html"></iframe></div>
+    <div class="body"><div><h3>LSPD Personnel</h3><div class="sub">Design #3 / Modern Light</div></div>
+      <p class="desc">元ファイルそのまま収録。明るいモダンライトで隊員評価リストを見せる上官管理ポータル。</p>
+      <div class="tags"><span class="tag">ライト</span><span class="tag">隊員</span><span class="tag">カード</span></div>
+      <div class="meta">向いている用途: 隊員一覧・所属確認<br>雰囲気: 明快 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/existing-03-personnel.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="existing-04" data-group="existing"
+      data-title="LSPD NEON MDT" data-file="designs/existing-04-neon-mdt.html" data-read="3" data-order="3">
+    <div class="preview"><span class="badge-no">既存 #4</span>
+      <iframe loading="lazy" title="LSPD NEON MDT プレビュー" src="designs/existing-04-neon-mdt.html"></iframe></div>
+    <div class="body"><div><h3>LSPD NEON MDT</h3><div class="sub">Design #4 / グラスモーフィズム</div></div>
+      <p class="desc">元ファイルそのまま収録。ネオン×ガラス質の管理端末で隊員プロフィール一覧を見せる、配信映えする案。</p>
+      <div class="tags"><span class="tag">ネオン</span><span class="tag">配信映え</span><span class="tag">ゲーム感</span></div>
+      <div class="meta">向いている用途: 配信・ロールプレイ演出<br>雰囲気: 派手 / 見やすさ: ★★★☆☆</div>
+      <div class="actions"><a class="open" href="designs/existing-04-neon-mdt.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="existing-05" data-group="existing"
+      data-title="昇進審査・隊員管理ボード" data-file="designs/existing-05-promotion-kanban.html" data-read="4" data-order="4">
+    <div class="preview"><span class="badge-no">既存 #5</span>
+      <iframe loading="lazy" title="昇進審査・隊員管理ボード プレビュー" src="designs/existing-05-promotion-kanban.html"></iframe></div>
+    <div class="body"><div><h3>昇進審査・隊員管理ボード</h3><div class="sub">Design #5 / Command Kanban</div></div>
+      <p class="desc">元ファイルそのまま収録。カンバン形式で昇進審査と隊員管理を進める、5案の中で一番作り込まれた案。</p>
+      <div class="tags"><span class="tag">戦術</span><span class="tag">指令</span><span class="tag">等幅</span></div>
+      <div class="meta">向いている用途: 作戦・指令室ロール<br>雰囲気: 硬派 / 見やすさ: ★★★★☆</div>
+      <div class="actions"><a class="open" href="designs/existing-05-promotion-kanban.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article></div></section>
+  <section class="group-block"><h2 class="section">新規の10案</h2>
+  <p class="section-sub">タブレット型に固執せず、公式ライトから指令室・書類風・夜勤アンバーまで方向性を分けた10案。すべて「見やすさ」を意識しています。</p>
+  <div class="grid"><article class="card" data-id="new-01" data-group="new"
+      data-title="Civic Light" data-file="designs/new-01-civic-light.html" data-read="5" data-order="0">
+    <div class="preview"><span class="badge-no">新規 01</span>
+      <iframe loading="lazy" title="Civic Light プレビュー" src="designs/new-01-civic-light.html"></iframe></div>
+    <div class="body"><div><h3>Civic Light</h3><div class="sub">市庁舎ライト・公式感</div></div>
+      <p class="desc">白地に濃紺と赤の差し色。公的機関のWebサイトのような信頼感で、誰が見ても迷わない一番無難で読みやすい案。</p>
+      <div class="tags"><span class="tag">ライト</span><span class="tag">公式</span><span class="tag">読みやすい</span></div>
+      <div class="meta">向いている用途: 全隊員向けの本命候補<br>雰囲気: 公式 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-01-civic-light.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-02" data-group="new"
+      data-title="Midnight Glass" data-file="designs/new-02-midnight-glass.html" data-read="4" data-order="1">
+    <div class="preview"><span class="badge-no">新規 02</span>
+      <iframe loading="lazy" title="Midnight Glass プレビュー" src="designs/new-02-midnight-glass.html"></iframe></div>
+    <div class="body"><div><h3>Midnight Glass</h3><div class="sub">ガラス質・深夜の司令室</div></div>
+      <p class="desc">半透明パネルとぼかし光のグラスモーフィズム。タブレット感に寄せず、Webアプリらしい奥行きで魅せる案。</p>
+      <div class="tags"><span class="tag">ダーク</span><span class="tag">ガラス</span><span class="tag">モダン</span></div>
+      <div class="meta">向いている用途: 見た目重視のMDT<br>雰囲気: 洗練 / 見やすさ: ★★★★☆</div>
+      <div class="actions"><a class="open" href="designs/new-02-midnight-glass.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-03" data-group="new"
+      data-title="Dispatch Center" data-file="designs/new-03-dispatch-center.html" data-read="4" data-order="2">
+    <div class="preview"><span class="badge-no">新規 03</span>
+      <iframe loading="lazy" title="Dispatch Center プレビュー" src="designs/new-03-dispatch-center.html"></iframe></div>
+    <div class="body"><div><h3>Dispatch Center</h3><div class="sub">指令室・3カラム＋マップ</div></div>
+      <p class="desc">通報キュー・地図グリッド・無線ログを同時に見せる指令特化。ディスパッチャー役の隊員が一番速く動ける構成。</p>
+      <div class="tags"><span class="tag">指令</span><span class="tag">3カラム</span><span class="tag">マップ</span></div>
+      <div class="meta">向いている用途: ディスパッチ担当<br>雰囲気: 緊迫 / 見やすさ: ★★★★☆</div>
+      <div class="actions"><a class="open" href="designs/new-03-dispatch-center.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-04" data-group="new"
+      data-title="Personnel Dossier" data-file="designs/new-04-personnel-dossier.html" data-read="5" data-order="3">
+    <div class="preview"><span class="badge-no">新規 04</span>
+      <iframe loading="lazy" title="Personnel Dossier プレビュー" src="designs/new-04-personnel-dossier.html"></iframe></div>
+    <div class="body"><div><h3>Personnel Dossier</h3><div class="sub">人事ファイル・紙の書類風</div></div>
+      <p class="desc">クリーム色の紙とセリフ体で、隊員ファイルを開く感覚に。昇進審査や経歴確認のロールプレイと相性が良い案。</p>
+      <div class="tags"><span class="tag">書類風</span><span class="tag">人事</span><span class="tag">ロール</span></div>
+      <div class="meta">向いている用途: 昇進審査・経歴確認<br>雰囲気: 重厚 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-04-personnel-dossier.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-05" data-group="new"
+      data-title="Swiss Minimal" data-file="designs/new-05-swiss-minimal.html" data-read="5" data-order="4">
+    <div class="preview"><span class="badge-no">新規 05</span>
+      <iframe loading="lazy" title="Swiss Minimal プレビュー" src="designs/new-05-swiss-minimal.html"></iframe></div>
+    <div class="body"><div><h3>Swiss Minimal</h3><div class="sub">白黒赤・タイポグラフィ</div></div>
+      <p class="desc">装飾を削り、大きな文字と罫線だけで組むスイス式。情報の優先順位がはっきりし、長時間見ても疲れにくい案。</p>
+      <div class="tags"><span class="tag">ミニマル</span><span class="tag">白黒</span><span class="tag">タイポ</span></div>
+      <div class="meta">向いている用途: 長時間の管理作業<br>雰囲気: 静謐 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-05-swiss-minimal.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-06" data-group="new"
+      data-title="Coastal Patrol" data-file="designs/new-06-coastal-patrol.html" data-read="5" data-order="5">
+    <div class="preview"><span class="badge-no">新規 06</span>
+      <iframe loading="lazy" title="Coastal Patrol プレビュー" src="designs/new-06-coastal-patrol.html"></iframe></div>
+    <div class="body"><div><h3>Coastal Patrol</h3><div class="sub">海岸パトロール・ティール</div></div>
+      <p class="desc">海沿いの街らしいティールと砂色。明るく親しみやすいので、新人隊員でも圧を感じず使える案。</p>
+      <div class="tags"><span class="tag">ライト</span><span class="tag">ティール</span><span class="tag">親しみ</span></div>
+      <div class="meta">向いている用途: 新人・一般隊員向け<br>雰囲気: 爽やか / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-06-coastal-patrol.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-07" data-group="new"
+      data-title="Night Shift Amber" data-file="designs/new-07-night-shift-amber.html" data-read="5" data-order="6">
+    <div class="preview"><span class="badge-no">新規 07</span>
+      <iframe loading="lazy" title="Night Shift Amber プレビュー" src="designs/new-07-night-shift-amber.html"></iframe></div>
+    <div class="body"><div><h3>Night Shift Amber</h3><div class="sub">夜勤アンバー・高コントラスト</div></div>
+      <p class="desc">真っ黒に近い背景へ琥珀色の文字。夜の配信・暗い部屋でも眩しくなく、重要情報だけが浮かび上がる案。</p>
+      <div class="tags"><span class="tag">ダーク</span><span class="tag">夜勤</span><span class="tag">高コントラスト</span></div>
+      <div class="meta">向いている用途: 夜勤・暗所での使用<br>雰囲気: 渋い / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-07-night-shift-amber.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-08" data-group="new"
+      data-title="Metro Blocks" data-file="designs/new-08-metro-blocks.html" data-read="4" data-order="7">
+    <div class="preview"><span class="badge-no">新規 08</span>
+      <iframe loading="lazy" title="Metro Blocks プレビュー" src="designs/new-08-metro-blocks.html"></iframe></div>
+    <div class="body"><div><h3>Metro Blocks</h3><div class="sub">色ブロック・ベントー</div></div>
+      <p class="desc">色面と大きな数字で情報を区切るベントーグリッド。一目で「今どこが忙しいか」が分かる、元気な案。</p>
+      <div class="tags"><span class="tag">カラフル</span><span class="tag">ベントー</span><span class="tag">数字</span></div>
+      <div class="meta">向いている用途: ダッシュボード常時表示<br>雰囲気: 元気 / 見やすさ: ★★★★☆</div>
+      <div class="actions"><a class="open" href="designs/new-08-metro-blocks.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-09" data-group="new"
+      data-title="Field Compact" data-file="designs/new-09-field-compact.html" data-read="5" data-order="8">
+    <div class="preview"><span class="badge-no">新規 09</span>
+      <iframe loading="lazy" title="Field Compact プレビュー" src="designs/new-09-field-compact.html"></iframe></div>
+    <div class="body"><div><h3>Field Compact</h3><div class="sub">現場用・大きなボタン</div></div>
+      <p class="desc">ボタンと文字を大きくし、片手・短時間の操作に最適化。現場の隊員が通報確認と状態変更だけを速く行う案。</p>
+      <div class="tags"><span class="tag">現場</span><span class="tag">大ボタン</span><span class="tag">速い</span></div>
+      <div class="meta">向いている用途: 現場隊員のクイック操作<br>雰囲気: 実直 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-09-field-compact.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article>
+<article class="card" data-id="new-10" data-group="new"
+      data-title="Executive Analytics" data-file="designs/new-10-executive-analytics.html" data-read="5" data-order="9">
+    <div class="preview"><span class="badge-no">新規 10</span>
+      <iframe loading="lazy" title="Executive Analytics プレビュー" src="designs/new-10-executive-analytics.html"></iframe></div>
+    <div class="body"><div><h3>Executive Analytics</h3><div class="sub">幹部レポート・グラフ中心</div></div>
+      <p class="desc">グラフと週次推移を主役にした幹部向けレポート画面。会議や昇進会議でそのまま見せられる案。</p>
+      <div class="tags"><span class="tag">レポート</span><span class="tag">グラフ</span><span class="tag">幹部</span></div>
+      <div class="meta">向いている用途: 幹部会議・週次報告<br>雰囲気: 知的 / 見やすさ: ★★★★★</div>
+      <div class="actions"><a class="open" href="designs/new-10-executive-analytics.html">この案を開いて触る</a>
+      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
+      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
+    </div></article></div></section>
+  <p class="empty" id="empty">条件に合うデザイン案がありません。検索や絞り込みを変えてみてください。</p>
+</main>
+<footer>気に入った案を「★ お気に入り」に入れておくと、次に開いたときも残ります（このブラウザ内のみ）。
+「比較に追加」で最大3案まで並べて見比べられます。表示データはすべてダミーです。</footer>
+<div class="compare-bar" id="compare-bar"><span id="compare-label"></span>
+<button id="compare-open">並べて比較する</button></div>
+<dialog id="compare-dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<h2 style="margin:0">デザイン比較</h2><button class="icon-btn" id="compare-close">閉じる</button></div>
+<div class="compare-grid" id="compare-grid" style="margin-top:16px"></div></dialog>
+<script>
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+let filter='all';
+const favs=new Set(JSON.parse(localStorage.getItem('lspd-favs')||'[]'));
+const compare=new Set();
+function saveFavs(){localStorage.setItem('lspd-favs',JSON.stringify([...favs]))}
+function apply(){
+  const kw=$('#q').value.trim().toLowerCase();let shown=0;
+  $$('.card').forEach(card=>{
+    const okFilter=filter==='all'||card.dataset.group===filter||(filter==='fav'&&favs.has(card.dataset.id));
+    const okKw=!kw||card.textContent.toLowerCase().includes(kw);
+    card.style.display=(okFilter&&okKw)?'':'none';if(okFilter&&okKw)shown++;
+  });
+  $$('.group-block').forEach(b=>{b.style.display=$$('.card',b).some(c=>c.style.display!=='none')?'':'none'});
+  $('#empty').style.display=shown?'none':'block';
+  $('#count').textContent=shown+' / 15 案を表示中';
+}
+$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.filter;
+  $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));apply();
+}));
+$('#q').addEventListener('input',apply);
+$('#sort').addEventListener('change',e=>{
+  const mode=e.target.value;
+  $$('.grid').forEach(grid=>{
+    const cards=$$('.card',grid).sort((a,b)=>{
+      if(mode==='read')return b.dataset.read-a.dataset.read;
+      if(mode==='name')return a.dataset.title.localeCompare(b.dataset.title,'ja');
+      return a.dataset.order-b.dataset.order;
+    });cards.forEach(c=>grid.appendChild(c));
+  });
+});
+$$('.fav').forEach(b=>{
+  const id=b.closest('.card').dataset.id;
+  const paint=()=>{b.setAttribute('aria-pressed',favs.has(id)?'true':'false');b.textContent=favs.has(id)?'★ お気に入り':'☆ お気に入り'};
+  paint();b.addEventListener('click',()=>{favs.has(id)?favs.delete(id):favs.add(id);saveFavs();paint();apply()});
+});
+function paintCompare(){
+  $('#compare-bar').classList.toggle('show',compare.size>0);
+  $('#compare-label').textContent='比較に '+compare.size+' 案を選択中（最大3案）';
+}
+$$('.cmp').forEach(b=>b.addEventListener('click',()=>{
+  const card=b.closest('.card'),id=card.dataset.id;
+  if(compare.has(id)){compare.delete(id);b.setAttribute('aria-pressed','false');b.textContent='比較に追加'}
+  else if(compare.size>=3){alert('比較できるのは最大3案までです')}
+  else{compare.add(id);b.setAttribute('aria-pressed','true');b.textContent='比較中 ✓'}
+  paintCompare();
+}));
+$('#compare-open').addEventListener('click',()=>{
+  const grid=$('#compare-grid');grid.innerHTML='';
+  grid.style.gridTemplateColumns='repeat('+compare.size+',1fr)';
+  compare.forEach(id=>{
+    const card=document.querySelector('.card[data-id="'+id+'"]');
+    const fig=document.createElement('figure');
+    fig.innerHTML='<figcaption></figcaption><iframe loading="lazy"></iframe>';
+    fig.querySelector('figcaption').textContent=card.dataset.title;
+    fig.querySelector('iframe').src=card.dataset.file;
+    grid.appendChild(fig);
+  });
+  $('#compare-dialog').showModal();
+});
+$('#compare-close').addEventListener('click',()=>$('#compare-dialog').close());
+apply();
+</script>
+</body></html>

@@ -1,0 +1,51 @@
+
+/* Hub styles: follows the supplied style.css design language.
+   Loaded after style.css, so these rules undo its tablet body rules. */
+*{box-sizing:border-box}body{margin:0;overflow:auto;user-select:auto;background:#121216;color:#f4f5f8;
+ font-family:'Inter','Noto Sans JP','Yu Gothic UI',sans-serif;font-size:15px;line-height:1.6}
+a{color:#7db3e8}:focus-visible{outline:3px solid #49aced;outline-offset:2px}
+header{padding:44px 24px 26px;max-width:1440px;margin:0 auto}
+.eyebrow{color:#49aced;font-weight:900;letter-spacing:.22em;font-size:12px}
+h1{font-size:44px;margin:8px 0 6px;line-height:1.1}header p{color:#8f96a3;max-width:820px;margin:0}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.stat{background:#1c1c22;border:1px solid #40404c;border-radius:14px;padding:14px 20px}
+.stat b{font-size:26px;display:block;line-height:1}.stat span{color:#8f96a3;font-size:13px;font-weight:700}
+.note{max-width:1440px;margin:0 auto;padding:0 24px}
+.note div{background:#1c1c22;border:1px solid #40404c;border-left:5px solid #49aced;border-radius:12px;padding:16px 20px;color:#bfc5d1}
+.controls{position:sticky;top:0;z-index:30;background:rgba(18,18,22,.94);backdrop-filter:blur(10px);
+ border-bottom:1px solid #40404c;padding:14px 24px}
+.controls-in{max-width:1440px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls button,.controls select,.controls input{font:inherit;color:#f4f5f8;background:#1c1c22;
+ border:1px solid #40404c;border-radius:999px;padding:10px 18px}
+.controls button{cursor:pointer;font-weight:800}
+.controls button[aria-pressed="true"]{background:#49aced;color:#ffffff;border-color:#49aced}
+.controls input{flex:1;min-width:200px;border-radius:12px}
+main{max-width:1440px;margin:0 auto;padding:26px 24px 60px}
+h2.section{font-size:24px;margin:30px 0 6px}.section-sub{color:#8f96a3;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px}
+.card{background:#1c1c22;border:1px solid #40404c;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.preview{position:relative;aspect-ratio:16/10;overflow:hidden;background:#121216;border-bottom:1px solid #40404c}
+.preview iframe{position:absolute;inset:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none}
+.badge-no{position:absolute;left:12px;top:12px;background:rgba(8,12,22,.88);border:1px solid #49aced;color:#bfe3fb;
+ font-weight:900;font-size:12px;letter-spacing:.1em;padding:5px 11px;border-radius:999px;z-index:2}
+.body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{margin:0;font-size:20px}.sub{color:#49aced;font-weight:800;font-size:13px}
+.desc{color:#bfc5d1;margin:0}.meta{color:#8f96a3;font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{border:1px solid #40404c;background:#24242c;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.open{flex:1;text-align:center;background:#49aced;color:#ffffff;text-decoration:none;font-weight:900;padding:12px;border-radius:12px}
+.icon-btn{background:#24242c;border:1px solid #40404c;color:#f4f5f8;border-radius:12px;padding:12px 15px;cursor:pointer;font-weight:800}
+.icon-btn[aria-pressed="true"]{background:#49aced;color:#ffffff}
+.empty{display:none;color:#8f96a3;text-align:center;padding:50px 0;font-size:17px}
+.compare-bar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);transition:.3s;z-index:40;
+ background:#f4f5f8;color:#101828;border-radius:999px;padding:12px 14px 12px 22px;display:flex;gap:14px;align-items:center;
+ font-weight:800;box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:94vw}
+.compare-bar.show{transform:translate(-50%,0)}
+.compare-bar button{background:#101828;color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:900;cursor:pointer}
+dialog{border:1px solid #40404c;background:#121216;color:#f4f5f8;border-radius:18px;width:min(1500px,96vw);max-height:92vh;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.compare-grid{display:grid;gap:14px}
+.compare-grid figure{margin:0}.compare-grid figcaption{font-weight:900;margin-bottom:8px}
+.compare-grid iframe{width:100%;height:68vh;border:1px solid #40404c;border-radius:12px;background:#fff}
+footer{max-width:1440px;margin:0 auto;padding:0 24px 44px;color:#8f96a3}
+@media(max-width:640px){h1{font-size:32px}.grid{grid-template-columns:1fr}}
