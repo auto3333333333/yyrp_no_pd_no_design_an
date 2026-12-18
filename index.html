@@ -47,7 +47,7 @@ h3{font-size:13px;color:var(--muted);margin:32px 0 10px}
 <body>
 <header><div class="in">
   <div class="logo">PD</div>
-  <div><h1>LSPD Design Hub</h1><small>警察管理ページ デザイン案 全25件</small></div>
+  <div><h1>LSPD Design Hub</h1><small>警察管理ページ デザイン案 全35件</small></div>
   <span class="sp"></span>
   <input type="search" id="q" placeholder="名前・機能で検索">
 </div><div class="in" id="filters" style="padding-top:0"></div></header>
@@ -84,7 +84,7 @@ const D = [
  [2,'LSPD_TAC-CMD_-_Design__2.html','TAC-CMD','角ばった戦術コンソール。情報量が多く、警戒レベル切替つき。','指揮'],
  [3,'LSPD_Personnel_-_Design__3__Modern_Light_.html','Personnel (Modern Light)','白基調の一覧と右からのドロワー。事務作業向き。','評価'],
  [4,'LSPD____NEON_MDT_-_Design__4.html','NEON MDT','ガラス調のカードとレーダーチャート。見た目を重視。','評価'],
- [5,'LSPD_昇進審査_隊員管理ボード_-_Design__5__Kanban_.html','昇進審査カンバン','ドラッグで昇進ステータスを移動する会議向けボード。','評価'],
+ [5,'LSPD_昇進審査_隊員管理ボード_-_Design__5__Kanban_.html','昇進審査カンバン','ドラッグで昇進ステータスを移動する会議向けボード。','昇格'],
  [6,'design06_dispatch.html','通信指令ボード','簡易マップで通報にユニットを割り当てます。','指揮'],
  [7,'design07_shift.html','勤務シフト・タイムライン','24時間の帯で出勤状況と人手不足の時間を確認します。','勤怠'],
  [8,'design08_org.html','組織図・指揮系統','上司と部下の関係をツリーで表示します。','人事'],
@@ -98,19 +98,29 @@ const D = [
  [16,'new-01-civic-light.html','評価シート Standard','スライダーで5項目を採点し、平均と判定がその場で出る王道フォーム。','評価'],
  [17,'new-02-midnight-glass.html','クイック評価','大きな＋／−ボタンと定型コメントで30秒で1枚書き終える現場向け。','評価'],
  [18,'new-03-dispatch-center.html','レーダーチャート評価','部署平均と重ねたレーダーチャートで強み・弱みを可視化。','評価'],
- [19,'new-04-personnel-dossier.html','昇進審査シート','審査チェックリストと承認／保留を一画面で進める昇進審査特化。','評価'],
+ [19,'new-04-personnel-dossier.html','昇進審査シート','審査チェックリストと承認／保留を一画面で進める昇進審査特化。','昇格'],
  [20,'new-05-swiss-minimal.html','評価履歴タイムライン','過去シートとスコア推移を見ながら新しい評価を書く。','評価'],
  [21,'new-06-coastal-patrol.html','一括評価マトリクス','全隊員×5項目を表でまとめて採点する月末向け。','評価'],
  [22,'new-07-night-shift-amber.html','指導・改善シート','課題タグ・改善計画・次回確認日を記録する指導特化。','評価'],
  [23,'new-08-metro-blocks.html','表彰・推薦シート','推薦理由から表彰状プレビューが組み上がる表彰特化。','評価'],
- [24,'new-09-field-compact.html','評価会議モード','大画面で1人ずつ審査し、承認／保留を投票する会議向け。','評価'],
- [25,'new-10-executive-analytics.html','カード式評価','隊員カードをめくりながら星で採点するスマホ向け。','評価']
+ [24,'new-09-field-compact.html','評価会議モード','大画面で1人ずつ審査し、承認／保留を投票する会議向け。','昇格'],
+ [25,'new-10-executive-analytics.html','カード式評価','隊員カードをめくりながら星で採点するスマホ向け。','評価'],
+ [26,'promo-01-dash.html','昇格審査ダッシュボード','達成度の高い順に候補者を並べ、5つの要件を見て承認・保留します。','昇格'],
+ [27,'promo-02-matrix.html','昇格要件チェック表','全員の要件を✔✘の表で比較。昇格可の人だけ絞って承認できます。','昇格'],
+ [28,'promo-03-ladder.html','階級ラダー','階級ごとの列に隊員を並べ、要件を満たした人を次の階級へ進めます。','昇格'],
+ [29,'promo-04-meeting.html','昇格審査会議モード','候補者を1人ずつ表示し、審査員の投票で昇格を決定します。','昇格'],
+ [30,'promo-05-scorecard.html','昇格スコアカード','項目の重みと合格ラインを動かして順位の変化を確かめます。','昇格'],
+ [31,'promo-06-recs.html','推薦・所見ボード','上官の推薦・保留・反対の所見を集めて判断材料にします。','昇格'],
+ [32,'promo-07-compare.html','昇格候補者の比較','最大3名を並べ、項目ごとの最高点に★を付けます。','昇格'],
+ [33,'promo-08-log.html','昇格実行と履歴','昇格待ちを実行し、間違いは履歴から取り消せます。','昇格'],
+ [34,'promo-09-flow.html','昇格申請フロー','申請→一次審査→面接→最終承認の進み具合を管理します。','昇格'],
+ [35,'promo-10-interview.html','昇格面接評価シート','面接を採点し、合格ラインを自動判定します。','昇格']
 ];
 const $ = s => document.querySelector(s);
 const url = d => 'designs/' + encodeURIComponent(d[1]);
 let favs = [];
 try { favs = JSON.parse(localStorage.getItem('auto3_hub_fav') || '[]'); } catch (e) {}
-let filter = 'すべて', shown = D, cur = 0;
+let filter = '昇格評価', shown = D, cur = 0;
 
 // プレビューは画面に入ったものだけ読み込む (軽量化)
 const fit = pv => { const f = pv.querySelector('iframe'); if (f) f.style.transform = `scale(${pv.clientWidth / 1280})`; };
@@ -133,10 +143,10 @@ $('#grid').innerHTML = D.map((d, i) => `<article class="card">
 document.querySelectorAll('.pv').forEach(p => { ro.observe(p); io.observe(p); });
 
 function render() {
-  const names = ['すべて', '案1〜5', '案6〜15', '案16〜25', '★候補', ...new Set(D.map(d => d[4]))];
+  const names = ['昇格評価', 'すべて', '案1〜5', '案6〜15', '案16〜25', '案26〜35', '★候補', ...new Set(D.map(d => d[4]).filter(c => c !== '昇格'))];
   $('#filters').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" data-f="${n}">${n}${n === '★候補' ? ` (${favs.length})` : ''}</button>`).join('');
   const q = $('#q').value.trim().toLowerCase();
-  shown = D.filter(d => (filter === 'すべて' || (filter === '案1〜5' ? d[0] <= 5 : filter === '案6〜15' ? d[0] >= 6 && d[0] <= 15 : filter === '案16〜25' ? d[0] >= 16 : filter === '★候補' ? favs.includes(d[0]) : d[4] === filter))
+  shown = D.filter(d => (filter === 'すべて' || (filter === '昇格評価' ? d[4] === '昇格' : filter === '案1〜5' ? d[0] <= 5 : filter === '案6〜15' ? d[0] >= 6 && d[0] <= 15 : filter === '案16〜25' ? d[0] >= 16 && d[0] <= 25 : filter === '案26〜35' ? d[0] >= 26 : filter === '★候補' ? favs.includes(d[0]) : d[4] === filter))
     && (d[2] + d[3] + d[4]).toLowerCase().includes(q));
   [...$('#grid').children].forEach((c, i) => c.style.display = shown.includes(D[i]) ? '' : 'none');
   document.querySelectorAll('[data-fav]').forEach(b => b.classList.toggle('on', favs.includes(+b.dataset.fav)));

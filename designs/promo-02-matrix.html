@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>昇格要件チェック表 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>td.c{text-align:center}.y{background:#dcfce7;color:#14532d}.x{background:#fee2e2;color:#7f1d1d}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>昇格要件チェック表</h1><small>全員の要件を一覧で確認し、条件を満たす人をまとめて承認します</small></div><span class="sp"></span></header>
+<main class="wrap"><label class="row" style="margin-bottom:10px"><input type="checkbox" id="f">昇格可の隊員だけ表示</label><section class="card scroll"><table id="t"></table></section></main>
+<script src="../assets/data.js"></script>
+<script>function draw(){
+ const l=OFFICERS.filter(o=>!$('#f').checked||eligible(o));
+ $('#t').innerHTML=`<tr><th>隊員</th><th>階級</th>${checks(OFFICERS[0]).map(c=>`<th>${c.label}</th>`).join('')}<th>判定</th><th></th></tr>`+l.map(o=>`<tr><td><b>${o.name}</b></td><td>${o.rank} → ${nextRank(o)||'―'}</td>${checks(o).map(c=>`<td class="c ${c.ok?'y':'x'}">${c.ok?'✔':'✘'} ${c.now}</td>`).join('')}<td>${badge(o)}</td><td>${eligible(o)?`<button class="btn sm accent" data-p="${o.id}">承認</button>`:''}</td></tr>`).join('');
+}
+$('#f').onchange=draw;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){const o=officer(b.dataset.p),n=nextRank(o);promote(o);draw();toast(o.name+' を '+n+' に昇格しました')}});
+draw();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

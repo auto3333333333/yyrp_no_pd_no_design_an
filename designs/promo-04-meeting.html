@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>昇格審査会議モード | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.big{max-width:760px;margin:0 auto}.v .btn{padding:4px 12px}.v .btn.on{color:#fff}.v .btn.y.on{background:var(--ok)}.v .btn.n.on{background:var(--danger)}.v .btn.h.on{background:var(--warn)}</style>
+</head>
+<body class="">
+<header class="top"><div><h1>昇格審査会議モード</h1><small>候補者を1人ずつ表示し、審査員の投票で決定します</small></div><span class="sp"></span></header>
+<main class="wrap"><div class="big"><div class="row" style="margin-bottom:10px"><button class="btn" id="pv">← 前</button><span class="sp"></span><b id="pg"></b><span class="sp"></span><button class="btn" id="nx">次 →</button></div><section class="card" id="d"></section></div></main>
+<script src="../assets/data.js"></script>
+<script>const MEM=['神谷 署長','黒崎 副署長','天野 警部'],ids=OFFICERS.filter(o=>nextRank(o)&&ready(o)>=60).map(o=>o.id),V={},done=new Set();let i=0;
+function draw(){
+ const o=officer(ids[i]),v=V[o.id]=V[o.id]||{},c=k=>Object.values(v).filter(x=>x===k).length,ok=c('賛成')>=2&&c('反対')===0;
+ $('#pg').textContent=`${i+1} / ${ids.length}`;
+ $('#d').innerHTML=`<h2>${o.cs}・${o.dept}</h2><b style="font-size:26px">${o.name}</b><p>${o.rank} → <b class="accent-t">${nextRank(o)||'―'}</b> ${badge(o)}</p><div style="margin:10px 0">${reqHtml(o)}</div><h2 style="margin-top:14px">審査員の投票</h2>`
+ +MEM.map(m=>`<div class="row v" style="padding:6px 0"><span style="width:120px">${m}</span>${[['賛成','y'],['保留','h'],['反対','n']].map(([k,cl])=>`<button class="btn ${cl} ${v[m]===k?'on':''}" data-m="${m}" data-k="${k}">${k}</button>`).join('')}</div>`).join('')
+ +`<p style="margin:12px 0">賛成 ${c('賛成')} / 保留 ${c('保留')} / 反対 ${c('反対')}　<b class="${ok?'ok':'muted'}">${ok?'承認条件を満たしています':'賛成2票以上かつ反対なしで承認できます'}</b></p>`
+ +(done.has(o.id)?'<span class="pill ok">決定済み</span>':`<button class="btn accent" data-go ${ok?'':'disabled style="opacity:.4"'}>昇格を決定</button>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=officer(ids[i]);
+ if(b.id==='pv')i=(i+ids.length-1)%ids.length;else if(b.id==='nx')i=(i+1)%ids.length;
+ else if(b.dataset.m)V[o.id][b.dataset.m]=b.dataset.k;
+ else if('go' in b.dataset&&!b.disabled){const n=nextRank(o);promote(o,'審査会議');done.add(o.id);toast(o.name+' を '+n+' に昇格しました')}
+ draw()});
+draw();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

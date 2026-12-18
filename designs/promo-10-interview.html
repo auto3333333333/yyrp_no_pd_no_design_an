@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>昇格面接評価シート | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}.sc{font-size:44px;font-weight:800;line-height:1.1}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>昇格面接評価シート</h1><small>面接の採点をつけ、合格ラインに届いたかを自動判定します</small></div><span class="sp"></span></header>
+<main class="wrap g"><form class="card" id="f"><div class="row" style="margin-bottom:12px"><select id="who"></select></div><div id="rb"></div><textarea id="tx" rows="3" style="width:100%;margin:10px 0" placeholder="面接官の所見"></textarea><button class="btn accent">結果を保存</button></form><aside><div class="card" style="text-align:center;margin-bottom:14px"><h2>面接スコア</h2><div class="sc" id="sc"></div><span class="pill" id="pf"></span><p class="muted" style="margin-top:8px">合格ライン 4.0</p></div><div class="card"><h2>保存済みの結果</h2><div id="hs"><p class="muted">まだありません。</p></div></div></aside></main>
+<script src="../assets/data.js"></script>
+<script>const RB=['判断力','統率力','報告・無線','倫理観','市民対応'];
+$('#who').innerHTML=OFFICERS.filter(o=>nextRank(o)).map(o=>`<option value="${o.id}">${o.name}（${o.rank} → ${nextRank(o)}）</option>`).join('');
+$('#rb').innerHTML=RB.map((r,i)=>`<div class="row" style="margin-bottom:8px"><span style="width:90px">${r}</span><input type="range" min="1" max="5" step="0.5" value="3.5" data-i="${i}" style="flex:1"><b id="v${i}" style="width:32px">3.5</b></div>`).join('');
+const val=()=>$$('[data-i]').map(x=>+x.value);const mean=()=>val().reduce((a,b)=>a+b,0)/RB.length;
+function show(){const m=mean(),ok=m>=4;$('#sc').textContent=m.toFixed(1);$('#pf').textContent=ok?'合格':'不合格';$('#pf').className='pill '+(ok?'ok':'danger')}
+document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined){$('#v'+e.target.dataset.i).textContent=e.target.value;show()}});
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#tx').value.trim();if(!t)return toast('所見を入力してください');const m=mean(),h=$('#hs');if(h.querySelector('p'))h.innerHTML='';h.insertAdjacentHTML('afterbegin',`<div class="item" style="cursor:default"><b>${officer($('#who').value).name}</b> <span class="pill ${m>=4?'ok':'danger'}">${m.toFixed(1)} ${m>=4?'合格':'不合格'}</span><p class="muted">${esc(t)}</p></div>`);$('#tx').value='';toast('保存しました')};
+show();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>昇格スコアカード | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}.rk{position:relative}.ln{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--danger)}</style>
+</head>
+<body class="t-paper">
+<header class="top"><div><h1>昇格スコアカード</h1><small>項目の重みと合格ラインを動かして、順位がどう変わるか確かめます</small></div><span class="sp"></span></header>
+<main class="wrap g"><section class="card" id="w"></section><section class="card" id="r"></section></main>
+<script src="../assets/data.js"></script>
+<script>const W=[2,1.5,1,1.5,1];let th=4.0;
+$('#w').innerHTML='<h2>項目の重み</h2>'+METRICS.map((m,i)=>`<div class="row" style="margin-bottom:8px"><span style="width:60px">${m}</span><input type="range" min="0" max="3" step="0.5" value="${W[i]}" data-w="${i}" style="flex:1"><b id="w${i}" style="width:28px">${W[i]}</b></div>`).join('')+`<h2 style="margin-top:16px">合格ライン <b id="th">${th.toFixed(1)}</b></h2><input type="range" min="3" max="5" step="0.1" value="${th}" id="thr" style="width:100%">`;
+const sc=o=>{const s=W.reduce((a,b)=>a+b,0)||1;return o.m.reduce((a,v,i)=>a+v*W[i],0)/s};
+function draw(){
+ $('#r').innerHTML='<h2>重み付きスコア（赤線が合格ライン）</h2>'+[...OFFICERS].sort((a,b)=>sc(b)-sc(a)).map(o=>`<div class="row" style="margin-bottom:10px"><span style="width:140px"><b>${o.name}</b><br><span class="muted" style="font-size:12px">${o.rank}</span></span><div class="bar rk" style="flex:1;height:14px"><i style="width:${sc(o)*20}%"></i><span class="ln" style="left:${th*20}%"></span></div><b style="width:36px">${sc(o).toFixed(1)}</b><span class="pill ${sc(o)>=th?'ok':'warn'}">${sc(o)>=th?'合格圏':'未達'}</span></div>`).join('');
+}
+document.addEventListener('input',e=>{if(e.target.dataset.w!==undefined){W[e.target.dataset.w]=+e.target.value;$('#w'+e.target.dataset.w).textContent=e.target.value}if(e.target.id==='thr'){th=+e.target.value;$('#th').textContent=th.toFixed(1)}draw()});
+draw();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

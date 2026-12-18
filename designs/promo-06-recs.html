@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>推薦・所見ボード | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}.r{border-left:5px solid var(--bd);margin-bottom:10px}.r.p{border-left-color:var(--ok)}.r.d{border-left-color:var(--danger)}.r.h{border-left-color:var(--warn)}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>推薦・所見ボード</h1><small>上官からの推薦を集めて、昇格の判断材料にします</small></div><span class="sp"></span></header>
+<main class="wrap g"><section id="l"></section><section><div id="rs"></div><form class="card" id="f"><h2>推薦・所見を追加</h2><div class="row"><select id="by"><option>神谷 署長</option><option>黒崎 副署長</option><option>天野 警部</option></select><select id="st"><option>推薦</option><option>保留</option><option>反対</option></select></div><textarea id="tx" rows="3" style="width:100%;margin:8px 0" placeholder="理由を入力"></textarea><button class="btn accent">追加</button></form></section></main>
+<script src="../assets/data.js"></script>
+<script>const R=[{to:2,by:'黒崎 副署長',st:'推薦',t:'追跡時の安全運転が署内トップ。巡査部長への昇格に十分な実績がある。'},{to:2,by:'天野 警部',st:'推薦',t:'後輩への指導が丁寧で信頼されている。'},{to:7,by:'黒崎 副署長',st:'推薦',t:'検問計画と連携が優秀。'},{to:7,by:'神谷 署長',st:'保留',t:'在籍日数があと3日足りないため、要件達成後に再審査したい。'},{to:4,by:'天野 警部',st:'反対',t:'警告が未解消。再講習の修了後に判断する。'},{to:1,by:'神谷 署長',st:'推薦',t:'大規模事案での指揮が的確。'}];
+let sel=2;const cl={推薦:'p',保留:'h',反対:'d'};
+const cnt=id=>R.filter(r=>r.to===id&&r.st==='推薦').length;
+function draw(){
+ $('#l').innerHTML=OFFICERS.map(o=>`<button class="item ${o.id===sel?'on':''}" data-id="${o.id}"><b>${o.name}</b> <span class="muted">${o.rank}</span><br>推薦 <b class="${cnt(o.id)>=NEED.rec?'ok':'warn'}">${cnt(o.id)}</b> / ${NEED.rec}名</button>`).join('');
+ $('#rs').innerHTML=`<h2 style="font-size:14px">${officer(sel).name} への推薦・所見</h2>`+(R.filter(r=>r.to===sel).map(r=>`<article class="card r ${cl[r.st]}"><div class="row"><b>${r.by}</b><span class="pill ${r.st==='推薦'?'ok':r.st==='反対'?'danger':'warn'}">${r.st}</span></div><p>${esc(r.t)}</p></article>`).join('')||'<p class="muted">まだ所見がありません。</p>');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){sel=+b.dataset.id;draw()}});
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#tx').value.trim();if(!t)return toast('理由を入力してください');R.push({to:sel,by:$('#by').value,st:$('#st').value,t});$('#tx').value='';draw();toast('追加しました')};
+draw();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>

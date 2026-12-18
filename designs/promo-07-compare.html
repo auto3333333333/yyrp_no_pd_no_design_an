@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>昇格候補者の比較 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}</style>
+</head>
+<body class="t-navy">
+<header class="top"><div><h1>昇格候補者の比較</h1><small>最大3名を選び、各項目の一番高い人に★が付きます</small></div><span class="sp"></span></header>
+<main class="wrap g"><section class="card" id="l"></section><section class="cmp" id="c"></section></main>
+<script src="../assets/data.js"></script>
+<script>let pick=[2,7,1];
+function draw(){
+ $('#l').innerHTML='<h2>候補者（最大3名）</h2>'+OFFICERS.map(o=>`<label class="row" style="padding:4px 0"><input type="checkbox" data-id="${o.id}" ${pick.includes(o.id)?'checked':''}>${o.name}</label>`).join('');
+ const P=pick.map(officer),best=METRICS.map((_,i)=>Math.max(...P.map(o=>o.m[i])));
+ $('#c').innerHTML=P.map(o=>`<article class="card"><b style="font-size:18px">${o.name}</b><p class="muted">${o.rank} → ${nextRank(o)||'―'}</p><p>${badge(o)} 平均 <b>${avg(o).toFixed(1)}</b></p>${METRICS.map((m,i)=>`<div class="row" style="margin:6px 0"><span style="width:50px">${m}</span><div class="bar" style="flex:1"><i style="width:${o.m[i]*20}%"></i></div><b style="width:44px">${o.m[i].toFixed(1)}${o.m[i]===best[i]?'<span class="warn">★</span>':''}</b></div>`).join('')}<div style="margin-top:10px">${reqHtml(o)}</div></article>`).join('')||'<p class="muted">候補者を選んでください。</p>';
+}
+document.addEventListener('change',e=>{const id=+e.target.dataset.id;if(!id)return;if(e.target.checked){if(pick.length>=3){e.target.checked=false;return toast('比較できるのは3名までです')}pick.push(id)}else pick=pick.filter(x=>x!==id);draw()});
+draw();</script>
+<a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
+</body>
+</html>
