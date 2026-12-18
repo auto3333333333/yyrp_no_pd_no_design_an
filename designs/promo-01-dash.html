@@ -5,13 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Auto3">
 <title>昇格審査ダッシュボード | LSPD</title>
-<link rel="stylesheet" href="../assets/common.css">
-<style>.g{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}</style>
+<style>/* 新デザイン06〜15の共通スタイル (author: Auto3) */
+:root{--bg:#121216;--panel:#1c1c22;--card:#24242c;--hover:#30303a;--bd:#40404c;--text:#f4f5f8;--sub:#bfc5d1;--muted:#8f96a3;--accent:#49aced;--on:#08131c;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;--radius:12px}
+.t-light{--bg:#f4f6f9;--panel:#fff;--card:#fff;--hover:#eef2f7;--bd:#d9dfe8;--text:#111827;--sub:#374151;--muted:#64748b;--accent:#1d4ed8;--on:#fff;--ok:#15803d;--warn:#a16207;--danger:#c81e1e}
+.t-paper{--bg:#f6f3ec;--panel:#fffdf8;--card:#fffdf8;--hover:#efeadf;--bd:#ded6c5;--text:#26221b;--sub:#4a4437;--muted:#756d5c;--accent:#0f766e;--on:#fff;--ok:#3f7d20;--warn:#a85b00;--danger:#b42318}
+.t-navy{--bg:#0b1324;--panel:#121d34;--card:#17243f;--hover:#203052;--bd:#2c3f66;--text:#eef3fb;--sub:#c3d0e6;--muted:#8ea0c0;--accent:#6cb2ff}
+.t-slate{--bg:#171a1c;--panel:#1f2426;--card:#272d30;--hover:#323a3e;--bd:#414b50;--accent:#2dd4bf}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.6 'Inter','Noto Sans JP','Yu Gothic UI','Meiryo',system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--bd)}
+.top h1{font-size:16px}.top small{color:var(--muted);display:block;font-size:12px}
+.sp{flex:1}
+.wrap{padding:16px 20px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.card h2{font-size:13px;color:var(--muted);margin-bottom:10px}
+.btn{border:1px solid var(--bd);background:var(--hover);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.accent,.btn.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.sm{padding:2px 10px;font-size:12px}
+input[type=text],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;outline:none;max-width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:0 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.danger{color:var(--danger)}.accent-t{color:var(--accent)}.muted{color:var(--muted)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;cursor:pointer;margin-bottom:8px}
+.item:hover{background:var(--hover)}.item.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.toast{position:fixed;left:16px;bottom:16px;z-index:99;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;box-shadow:0 10px 30px #0006}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--bd)}.bar i{display:block;height:100%;background:var(--accent)}
+.cols{display:flex;gap:12px;align-items:flex-start;min-width:max-content}.col{width:210px;flex:none}
+.kpi-strip{display:flex;gap:10px;flex-wrap:wrap;padding:10px 20px;max-width:1400px;margin:0 auto}
+.kpi-strip .k{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.kpi-strip .k b{display:block;font-size:20px;line-height:1.2;color:var(--text)}
+.kpi-strip .k.ok b{color:var(--ok)}.kpi-strip .k.wn b{color:var(--warn)}
+.brand{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:800;font-size:13px}
+
+.g{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}</style>
 </head>
 <body class="">
 <header class="top"><div><h1>昇格審査ダッシュボード</h1><small>達成度が高い順に並びます。選んで承認または保留にします</small></div><span class="sp"></span></header>
+<div class="kpi-strip" id="kpi"></div>
 <main class="wrap"><div class="row" style="margin-bottom:12px" id="kp"></div><div class="g"><section id="l"></section><section class="card" id="d"></section></div></main>
-<script src="../assets/data.js"></script>
+<script>// 昇格評価デザイン用の仮データと判定ロジック (author: Auto3)
+// 要件の数字は NEED を書き換えれば、このページ内の判定がすべて変わります。
+const OFFICERS=[
+ {id:1,cs:'1A-04',name:'田中 健太',rank:'巡査部長',dept:'パトロール',on:true, m:[4.8,4.5,4.6,4.7,4.9],days:40,warn:0,tr:5,rec:3},
+ {id:2,cs:'2T-11',name:'佐藤 翔太',rank:'上級巡査',dept:'交通課',    on:true, m:[4.1,4.9,4.0,4.2,4.0],days:25,warn:0,tr:4,rec:2},
+ {id:3,cs:'3D-07',name:'鈴木 美咲',rank:'警部補',  dept:'捜査課',    on:true, m:[4.4,3.7,4.8,4.9,4.3],days:20,warn:0,tr:5,rec:1},
+ {id:4,cs:'1A-19',name:'高橋 涼',  rank:'巡査',    dept:'パトロール',on:false,m:[3.2,4.0,3.1,3.0,3.2],days:16,warn:1,tr:2,rec:0},
+ {id:5,cs:'S-02', name:'神崎 隆志',rank:'警部補',  dept:'SWAT',      on:true, m:[4.9,4.6,4.5,4.7,5.0],days:60,warn:0,tr:6,rec:3},
+ {id:6,cs:'1A-31',name:'伊藤 大輝',rank:'新人巡査',dept:'パトロール',on:true, m:[2.5,2.8,2.4,3.1,3.2],days:9, warn:1,tr:1,rec:0},
+ {id:7,cs:'2T-22',name:'渡辺 結衣',rank:'上級巡査',dept:'交通課',    on:false,m:[4.5,4.4,4.3,4.6,4.7],days:18,warn:0,tr:4,rec:2},
+ {id:8,cs:'3D-15',name:'小林 大地',rank:'巡査',    dept:'捜査課',    on:true, m:[3.6,3.3,4.2,4.1,3.8],days:15,warn:0,tr:3,rec:1},
+ {id:9,cs:'3D-21',name:'中村 翔',  rank:'巡査',    dept:'捜査課',    on:true, m:[4.6,4.4,4.5,4.8,4.4],days:20,warn:0,tr:5,rec:2},
+ {id:10,cs:'1A-27',name:'藤本 亮太',rank:'上級巡査',dept:'パトロール',on:true, m:[4.2,4.3,4.0,4.5,4.2],days:22,warn:0,tr:4,rec:1},
+ {id:11,cs:'2T-05',name:'橘 奈々', rank:'上級巡査',dept:'交通課',    on:true, m:[4.5,4.9,4.2,4.4,4.1],days:35,warn:0,tr:5,rec:3},
+ {id:12,cs:'3D-02',name:'氷室 蒼', rank:'巡査部長',dept:'捜査課',    on:false,m:[4.3,3.7,4.9,4.8,4.4],days:33,warn:0,tr:5,rec:2}
+];
+const METRICS=['無線','運転','法律','RP','協調性'];
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=o=>o.m.reduce((a,b)=>a+b,0)/o.m.length;
+const officer=id=>OFFICERS.find(o=>o.id===+id);
+function toast(msg){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+const LADDER=['新人巡査','巡査','上級巡査','巡査部長','警部補','警部'];
+const NEED={days:{'新人巡査':7,'巡査':14,'上級巡査':21,'巡査部長':30,'警部補':45},score:4.0,train:4,rec:2};
+const nextRank=o=>LADDER[LADDER.indexOf(o.rank)+1]||null;
+function checks(o){const a=avg(o);return [
+ {label:'現階級での在籍日数',now:o.days+'日',need:(NEED.days[o.rank]||0)+'日以上',ok:o.days>=(NEED.days[o.rank]||0)},
+ {label:'平均評価',now:a.toFixed(1),need:NEED.score.toFixed(1)+'以上',ok:a>=NEED.score},
+ {label:'指導・警告',now:o.warn+'件',need:'0件',ok:o.warn===0},
+ {label:'必須研修の修了',now:o.tr+' / 6',need:NEED.train+'以上',ok:o.tr>=NEED.train},
+ {label:'上官の推薦',now:o.rec+'名',need:NEED.rec+'名以上',ok:o.rec>=NEED.rec}]}
+const ready=o=>{const c=checks(o);return Math.round(c.filter(x=>x.ok).length/c.length*100)};
+const eligible=o=>!!nextRank(o)&&checks(o).every(x=>x.ok);
+const reqHtml=o=>checks(o).map(c=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--bd)"><span class="${c.ok?'ok':'danger'}" style="width:20px">${c.ok?'✔':'✘'}</span><span style="flex:1">${c.label}</span><b>${c.now}</b><span class="muted">/ ${c.need}</span></div>`).join('');
+const PLOG=[{name:'田村 慎',from:'巡査',to:'上級巡査',date:'12/10',by:'黒崎 誠一'},{name:'森田 悠真',from:'新人巡査',to:'巡査',date:'12/03',by:'神谷 署長'}];
+function promote(o,by){const snap={rank:o.rank,days:o.days,rec:o.rec};o.rank=nextRank(o);o.days=0;o.rec=0;PLOG.unshift({id:o.id,name:o.name,from:snap.rank,to:o.rank,date:'今日',by:by||'黒崎 誠一',snap})}
+const badge=o=>!nextRank(o)?'<span class="pill muted">最上位</span>':eligible(o)?'<span class="pill ok">昇格可</span>':'<span class="pill warn">要件未達</span>';
+function kpi(){const k=$('#kpi');if(!k)return;const n=OFFICERS.filter(o=>nextRank(o));
+ k.innerHTML=`<div class="k">在籍隊員<b>${OFFICERS.length}名</b></div><div class="k ok">昇格可<b>${OFFICERS.filter(eligible).length}名</b></div><div class="k wn">要件未達<b>${n.filter(o=>!eligible(o)).length}名</b></div><div class="k">今月の昇格<b>${PLOG.length}件</b></div><div class="k">平均評価<b>${(OFFICERS.reduce((s,o)=>s+avg(o),0)/OFFICERS.length).toFixed(1)}</b></div>`}
+document.addEventListener('click',()=>setTimeout(kpi,0));document.addEventListener('change',()=>setTimeout(kpi,0));
+</script>
 <script>let sel=null;
 function draw(){
  const l=[...OFFICERS].sort((a,b)=>ready(b)-ready(a));if(!sel)sel=l[0].id;
@@ -25,7 +106,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.a==='hold')toast('保留にしました');
  else if(b.dataset.a==='ok'){const o=officer(sel);if(!eligible(o)&&!$('#sp').checked)return toast('要件未達です。特例にチェックしてください');if(!$('#c').value.trim())return toast('審査所見を入力してください');const n=nextRank(o);promote(o);toast(o.name+' を '+n+' に昇格しました')}
  draw()});
-draw();</script>
+draw();
+kpi();</script>
 <a href="../index.html" style="position:fixed;right:16px;bottom:16px;z-index:99999;background:#49aced;color:#fff;text-decoration:none;font:700 14px 'Inter','Noto Sans JP',sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45)">← Design Hub</a>
 </body>
 </html>
