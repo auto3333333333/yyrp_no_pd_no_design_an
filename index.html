@@ -47,7 +47,7 @@ h3{font-size:13px;color:var(--muted);margin:32px 0 10px}
 <body>
 <header><div class="in">
   <div class="logo">PD</div>
-  <div><h1>LSPD Design Hub</h1><small>警察管理ページ デザイン案 全15件</small></div>
+  <div><h1>LSPD Design Hub</h1><small>警察管理ページ デザイン案 全25件</small></div>
   <span class="sp"></span>
   <input type="search" id="q" placeholder="名前・機能で検索">
 </div><div class="in" id="filters" style="padding-top:0"></div></header>
@@ -94,7 +94,17 @@ const D = [
  [12,'design12_field.html','巡回モバイル','大きなボタンで10コード送信とメモ。スマホ向き。','指揮'],
  [13,'design13_bento.html','署内ポータル','お知らせ・承認・数値をまとめたトップページ。','総合'],
  [14,'design14_training.html','研修・資格管理','修了した研修をチェック表で管理します。','人事'],
- [15,'design15_gear.html','車両・装備管理','車両と装備の貸出・返却・整備を管理します。','装備']
+ [15,'design15_gear.html','車両・装備管理','車両と装備の貸出・返却・整備を管理します。','装備'],
+ [16,'new-01-civic-light.html','評価シート Standard','スライダーで5項目を採点し、平均と判定がその場で出る王道フォーム。','評価'],
+ [17,'new-02-midnight-glass.html','クイック評価','大きな＋／−ボタンと定型コメントで30秒で1枚書き終える現場向け。','評価'],
+ [18,'new-03-dispatch-center.html','レーダーチャート評価','部署平均と重ねたレーダーチャートで強み・弱みを可視化。','評価'],
+ [19,'new-04-personnel-dossier.html','昇進審査シート','審査チェックリストと承認／保留を一画面で進める昇進審査特化。','評価'],
+ [20,'new-05-swiss-minimal.html','評価履歴タイムライン','過去シートとスコア推移を見ながら新しい評価を書く。','評価'],
+ [21,'new-06-coastal-patrol.html','一括評価マトリクス','全隊員×5項目を表でまとめて採点する月末向け。','評価'],
+ [22,'new-07-night-shift-amber.html','指導・改善シート','課題タグ・改善計画・次回確認日を記録する指導特化。','評価'],
+ [23,'new-08-metro-blocks.html','表彰・推薦シート','推薦理由から表彰状プレビューが組み上がる表彰特化。','評価'],
+ [24,'new-09-field-compact.html','評価会議モード','大画面で1人ずつ審査し、承認／保留を投票する会議向け。','評価'],
+ [25,'new-10-executive-analytics.html','カード式評価','隊員カードをめくりながら星で採点するスマホ向け。','評価']
 ];
 const $ = s => document.querySelector(s);
 const url = d => 'designs/' + encodeURIComponent(d[1]);
@@ -123,10 +133,10 @@ $('#grid').innerHTML = D.map((d, i) => `<article class="card">
 document.querySelectorAll('.pv').forEach(p => { ro.observe(p); io.observe(p); });
 
 function render() {
-  const names = ['すべて', '既存の5案', '新規10案', '★候補', ...new Set(D.map(d => d[4]))];
+  const names = ['すべて', '案1〜5', '案6〜15', '案16〜25', '★候補', ...new Set(D.map(d => d[4]))];
   $('#filters').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" data-f="${n}">${n}${n === '★候補' ? ` (${favs.length})` : ''}</button>`).join('');
   const q = $('#q').value.trim().toLowerCase();
-  shown = D.filter(d => (filter === 'すべて' || (filter === '既存の5案' ? d[0] <= 5 : filter === '新規10案' ? d[0] > 5 : filter === '★候補' ? favs.includes(d[0]) : d[4] === filter))
+  shown = D.filter(d => (filter === 'すべて' || (filter === '案1〜5' ? d[0] <= 5 : filter === '案6〜15' ? d[0] >= 6 && d[0] <= 15 : filter === '案16〜25' ? d[0] >= 16 : filter === '★候補' ? favs.includes(d[0]) : d[4] === filter))
     && (d[2] + d[3] + d[4]).toLowerCase().includes(q));
   [...$('#grid').children].forEach((c, i) => c.style.display = shown.includes(D[i]) ? '' : 'none');
   document.querySelectorAll('[data-fav]').forEach(b => b.classList.toggle('on', favs.includes(+b.dataset.fav)));
