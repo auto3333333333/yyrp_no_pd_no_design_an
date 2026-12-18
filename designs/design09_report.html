@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>事件・報告書デスク | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:170px 320px minmax(0,1fr);gap:14px;align-items:start}
+.f .item{margin-bottom:4px}
+@media(max-width:900px){.g{grid-template-columns:1fr}}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>事件・報告書デスク</h1><small>左で絞り込み、中央で選び、右で確認と承認をします</small></div><span class="sp"></span></header>
+<main class="wrap g"><nav class="f" id="f"></nav><section id="list"></section><section class="card" id="v"></section></main>
+<script src="../assets/data.js"></script>
+<script>const R=[{no:'R-1042',t:'銀行強盗対応報告',by:1,st:'承認待ち',d:'12/18 01:20',b:'レギオン広場の銀行で強盗が発生。容疑者3名を確保し、人質2名を保護した。負傷者なし。'},
+{no:'R-1041',t:'速度超過の切符',by:2,st:'承認済み',d:'12/17 22:05',b:'高速道路で法定速度を大幅に超える車両を停止させ、切符を交付した。'},
+{no:'R-1040',t:'窃盗事件の聞き込み',by:8,st:'差し戻し',d:'12/17 19:40',b:'店舗の窃盗について聞き込みを実施。目撃者の氏名欄が未記入。'},
+{no:'R-1039',t:'発砲事案の記録',by:4,st:'承認待ち',d:'12/16 23:10',b:'追跡中の発砲について記録。交戦規定の確認が必要。'}];
+const S=['すべて','承認待ち','承認済み','差し戻し'],C={'承認待ち':'warn','承認済み':'ok','差し戻し':'danger'};
+let f='すべて',sel=R[0],editing=false;
+function draw(){
+ $('#f').innerHTML='<button class="btn accent" data-new style="width:100%;margin-bottom:10px">＋ 新規作成</button>'+S.map(s=>`<button class="item ${s===f?'on':''}" data-f="${s}">${s} (${R.filter(r=>s==='すべて'||r.st===s).length})</button>`).join('');
+ $('#list').innerHTML=R.filter(r=>f==='すべて'||r.st===f).map(r=>`<button class="item ${r===sel?'on':''}" data-no="${r.no}"><span class="pill ${C[r.st]}">${r.st}</span> <span class="muted">${r.no}</span><br><b>${esc(r.t)}</b><br><span class="muted">${officer(r.by).name}・${r.d}</span></button>`).join('')||'<p class="muted">該当なし</p>';
+ $('#v').innerHTML=editing?`<h2>新しい報告書</h2><p><input type="text" id="nt" placeholder="件名" style="width:100%"></p><p><textarea id="nb" rows="8" placeholder="内容" style="width:100%"></textarea></p><button class="btn accent" data-add>提出する</button>`
+ :`<h2>${sel.no}・${officer(sel.by).name}</h2><b style="font-size:20px">${esc(sel.t)}</b><p style="margin:12px 0 20px;white-space:pre-wrap">${esc(sel.b)}</p><div class="row"><button class="btn accent" data-st="承認済み">承認</button><button class="btn" data-st="差し戻し">差し戻し</button></div>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.f){f=d.f}else if(d.no){sel=R.find(r=>r.no===d.no);editing=false}else if('new' in d){editing=true}
+ else if(d.st){sel.st=d.st;toast(d.st+'にしました')}
+ else if('add' in d){const t=$('#nt').value.trim(),body=$('#nb').value.trim();if(!t||!body)return toast('件名と内容を入力してください');sel={no:'R-'+(1043+R.length-4),t,b:body,by:1,st:'承認待ち',d:'今'};R.unshift(sel);editing=false;f='すべて';toast('提出しました')}
+ draw();
+});
+draw();</script>
+</body>
+</html>

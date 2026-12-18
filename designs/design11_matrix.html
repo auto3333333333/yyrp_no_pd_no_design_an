@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>評価マトリクス | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>td.n{text-align:center;cursor:pointer;font-weight:700;border:2px solid var(--panel);min-width:80px}th button{background:none;border:0;cursor:pointer;font-weight:700}
+.h{background:#bbe7c6;color:#0b3d1c}.md{background:#dbe7fb;color:#122c63}.l{background:#fbd0d0;color:#6b1010}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>評価マトリクス</h1><small>見出しを押すと並べ替え、セルを押すと点数を 0.5 ずつ変更します</small></div><span class="sp"></span></header>
+<main class="wrap"><p class="row" style="margin-bottom:10px"><span class="pill h">4.2以上 優秀</span><span class="pill md">3.2以上 標準</span><span class="pill l">3.2未満 要指導</span></p><section class="card scroll"><table id="t"></table></section></main>
+<script src="../assets/data.js"></script>
+<script>let key=-1,dir=-1;
+const cls=v=>v>=4.2?'h':v>=3.2?'md':'l';
+function draw(){
+ const val=o=>key<0?avg(o):o.m[key];
+ const list=[...OFFICERS].sort((a,b)=>(val(a)-val(b))*dir);
+ $('#t').innerHTML=`<tr><th>隊員</th>${METRICS.map((m,i)=>`<th><button data-s="${i}">${m}${key===i?(dir<0?' ▼':' ▲'):''}</button></th>`).join('')}<th><button data-s="-1">平均${key<0?(dir<0?' ▼':' ▲'):''}</button></th></tr>`
+ +list.map(o=>`<tr><td><b>${o.name}</b> <span class="muted">${o.cs}・${o.rank}</span></td>${o.m.map((v,i)=>`<td class="n ${cls(v)}" data-o="${o.id}" data-i="${i}">${v.toFixed(1)}</td>`).join('')}<td class="n ${cls(avg(o))}">${avg(o).toFixed(1)}</td></tr>`).join('');
+}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-s]'),c=e.target.closest('[data-o]');
+ if(s){const n=+s.dataset.s;dir=n===key?-dir:-1;key=n;draw()}
+ if(c){const o=officer(c.dataset.o),i=+c.dataset.i,v=Math.round(o.m[i]*2)/2+0.5;o.m[i]=v>5?1:v;draw()}
+});
+draw();</script>
+</body>
+</html>

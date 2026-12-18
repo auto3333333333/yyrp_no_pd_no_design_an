@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>勤務シフト・タイムライン | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.grid{min-width:760px}.ln{display:grid;grid-template-columns:170px 1fr;border-bottom:1px solid var(--bd);min-height:40px;align-items:center}
+.tr{position:relative;height:40px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--bd) calc(100%/12 - 1px) calc(100%/12))}
+.bar{position:absolute;top:8px;height:24px;border-radius:6px;background:var(--accent);color:var(--on);font-size:12px;font-weight:700;padding:0 8px;line-height:24px;overflow:hidden;white-space:nowrap}
+.hr{display:grid;grid-template-columns:repeat(12,1fr);text-align:left;color:var(--muted);font-size:12px}.cov{text-align:center;font-weight:700}</style>
+</head>
+<body class="t-navy">
+<header class="top"><div><h1>勤務シフト・タイムライン</h1><small>帯が勤務時間です。下段で時間帯ごとの人数を確認できます</small></div><span class="sp"></span></header>
+<main class="wrap"><section class="card scroll"><div class="grid" id="g"></div></section><section class="card" style="margin-top:14px"><h2>シフトを変更</h2><div class="row"><select id="who"></select>開始<select id="s"></select>終了<select id="e"></select><button class="btn accent" id="save">反映</button></div></section></main>
+<script src="../assets/data.js"></script>
+<script>const sh={1:[16,24],2:[18,24],3:[10,18],4:[0,8],5:[20,24],6:[18,22],7:[8,16],8:[12,20]};
+function draw(){
+ const cov=Array.from({length:12},(_,i)=>Object.values(sh).filter(([s,e])=>s<i*2+2&&e>i*2).length);
+ $('#g').innerHTML=`<div class="ln"><b>隊員</b><div class="hr">${cov.map((_,i)=>`<span>${i*2}時</span>`).join('')}</div></div>`
+ +OFFICERS.map(o=>{const [s,e]=sh[o.id];return `<div class="ln"><span>${o.cs} ${o.name}</span><div class="tr"><div class="bar" style="left:${s/24*100}%;width:${(e-s)/24*100}%">${s}:00-${e}:00</div></div></div>`}).join('')
+ +`<div class="ln"><b>出勤人数</b><div class="hr">${cov.map(n=>`<span class="cov ${n<2?'danger':''}">${n}</span>`).join('')}</div></div>`;
+}
+$('#who').innerHTML=OFFICERS.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');
+$('#s').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${i}時</option>`).join('');
+$('#e').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}">${i+1}時</option>`).join('');
+const sync=()=>{const [s,e]=sh[$('#who').value];$('#s').value=s;$('#e').value=e};
+$('#who').onchange=sync;
+$('#save').onclick=()=>{const s=+$('#s').value,e=+$('#e').value;if(e<=s)return toast('終了は開始より後にしてください');sh[$('#who').value]=[s,e];draw();toast('シフトを更新しました')};
+sync();draw();</script>
+</body>
+</html>

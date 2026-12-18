@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>組織図・指揮系統 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.chart{text-align:center}.node{display:inline-block;width:150px;background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--accent);border-radius:10px;padding:8px;cursor:pointer}
+.node.on{box-shadow:0 0 0 2px var(--accent)}
+ul{display:flex;justify-content:center;list-style:none;padding-top:22px;position:relative}
+li{position:relative;padding:22px 6px 0;text-align:center}
+li::before,li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--bd)}
+li::after{right:auto;left:50%;border-left:2px solid var(--bd)}
+li:first-child::before,li:last-child::after{border:0}li:last-child::before{border-right:2px solid var(--bd)}li:only-child::after{border-left:2px solid var(--bd)}li:only-child::before{display:none}
+ul ul::before{content:'';position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--bd)}
+@media(max-width:900px){.g{grid-template-columns:1fr}}</style>
+</head>
+<body class="t-light">
+<header class="top"><div><h1>組織図・指揮系統</h1><small>隊員を押すと右側に詳細と直属の部下を表示します</small></div><span class="sp"></span></header>
+<main class="wrap g"><section class="card scroll"><div class="chart" id="t" style="min-width:720px"></div></section><aside class="card" id="d"></aside></main>
+<script src="../assets/data.js"></script>
+<script>const boss={3:0,5:0,1:0,8:3,2:1,7:1,4:5,6:1};
+let sel=1;
+const node=o=>`<button class="node ${o.id===sel?'on':''}" data-id="${o.id}"><small class="muted">${o.rank}・${o.cs}</small><br><b>${o.name}</b></button>`;
+const tree=p=>{const k=OFFICERS.filter(o=>boss[o.id]===p);return k.length?`<ul>${k.map(o=>`<li>${node(o)}${tree(o.id)}</li>`).join('')}</ul>`:''};
+function draw(){
+ $('#t').innerHTML=`<div class="node"><small class="muted">副署長</small><br><b>黒崎 誠一</b></div>${tree(0)}`;
+ const o=officer(sel),kids=OFFICERS.filter(x=>boss[x.id]===sel);
+ $('#d').innerHTML=`<h2>${o.cs}・${o.dept}</h2><b style="font-size:20px">${o.name}</b><p>${o.rank} / <span class="${o.on?'ok':'muted'}">${o.on?'勤務中':'オフライン'}</span></p><p>直属の上司: ${boss[sel]?officer(boss[sel]).name:'黒崎 誠一'}</p><p>部下: ${kids.map(k=>k.name).join('、')||'なし'}</p><p>平均評価: <b>${avg(o).toFixed(1)}</b> / 5.0</p>`;
+}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-id]');if(n){sel=+n.dataset.id;draw()}});
+draw();</script>
+</body>
+</html>

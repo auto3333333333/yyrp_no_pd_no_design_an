@@ -1,283 +1,164 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LSPD Design Hub — 警察管理ページ デザイン15案</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="hub.css"></head>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>LSPD Design Hub</title>
+<style>
+/* 配色は style.css に合わせています */
+:root{--bg:#121216;--panel:#1c1c22;--card:#24242c;--hover:#30303a;--bd:#40404c;--text:#f4f5f8;--sub:#bfc5d1;--muted:#8f96a3;--accent:#49aced;--dim:rgb(73 172 237/.2);--abd:rgb(73 172 237/.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.6 'Inter','Noto Sans JP','Yu Gothic UI','Meiryo',system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--bd)}
+.in{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--dim);border:1px solid var(--abd);color:var(--accent);font-weight:800}
+h1{font-size:16px;line-height:1.3}header small{color:var(--muted);display:block}
+.sp{flex:1}
+input[type=search]{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;width:240px;max-width:100%;outline:none}
+input:focus{border-color:var(--accent)}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:600;color:var(--sub);text-decoration:none}
+.chip:hover{background:var(--hover)}.chip.on{background:var(--dim);border-color:var(--abd);color:var(--accent)}
+main{max-width:1400px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:var(--abd)}
+.pv{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;cursor:pointer;border:0;border-bottom:1px solid var(--bd);width:100%;display:block}
+.pv iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none}
+.meta{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta h2{font-size:15px}.meta p{color:var(--sub);font-size:13px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:12px;padding:0 9px;border-radius:99px;border:1px solid var(--bd);color:var(--muted)}.tag.new{color:var(--accent);border-color:var(--abd);background:var(--dim)}
+.acts{display:flex;gap:6px}
+.fav.on{color:#fbbf24;border-color:#fbbf24}
+h3{font-size:13px;color:var(--muted);margin:32px 0 10px}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fm div{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;color:var(--sub)}.fm b{display:block;color:var(--text)}
+#view{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#view[hidden]{display:none}
+#view .in{max-width:none;background:var(--panel);border-bottom:1px solid var(--bd);width:100%;padding:8px 14px}
+#stage{flex:1;display:flex;justify-content:center;min-height:0}
+#stage iframe{width:100%;height:100%;border:0;background:#fff}
+#stage.sm iframe{width:390px;max-width:100%;border-inline:1px solid var(--bd)}
+.empty{color:var(--muted);text-align:center;padding:60px 0}
+</style>
+</head>
 <body>
-<header>
-  <div class="eyebrow">LOS SANTOS POLICE DEPARTMENT</div>
-  <h1>LSPD Design Hub</h1>
-  <p>FiveMと連携する警察管理ページのデザイン案、全15案。中心になるのは<b>評価シート</b>です。
-  すべての案が実際に開いて触れるページで、隊員を選んで5項目を採点し、平均・判定・コメント登録まで試せます。</p>
-  <div class="stats">
-    <div class="stat"><b>15</b><span>デザイン案</span></div>
-    <div class="stat"><b>4</b><span>各案の画面数</span></div>
-  </div>
-</header>
-<div class="note"><div>全15案をひとつの一覧にまとめています。気に入った案は「★ お気に入り」へ、迷ったら「比較に追加」で最大3案まで並べて見比べられます。一部の案はCDNを使うため、プレビュー表示にはインターネット接続が必要です。</div></div>
-<div class="controls"><div class="controls-in">
-  <button data-filter="all" aria-pressed="true">すべて 15案</button>
-  <button data-filter="fav" aria-pressed="false">★ お気に入り</button>
-  <input id="q" type="search" placeholder="デザイン名・用途・雰囲気で検索" aria-label="デザインを検索">
-  <select id="sort" aria-label="並び替え"><option value="order">おすすめ順</option>
-  <option value="read">見やすさ順</option><option value="name">名前順</option></select>
-  <span id="count" aria-live="polite"></span>
-</div></div>
+<header><div class="in">
+  <div class="logo">PD</div>
+  <div><h1>LSPD Design Hub</h1><small>警察管理ページ デザイン案 全15件</small></div>
+  <span class="sp"></span>
+  <input type="search" id="q" placeholder="名前・機能で検索">
+</div><div class="in" id="filters" style="padding-top:0"></div></header>
+
 <main>
-  <section class="group-block"><h2 class="section">デザイン案 全15案</h2>
-  <p class="section-sub">デザイン01から15まで通し番号で並べています。評価シートの書き方・見せ方の違いを比べられるよう、入力方法と画面構成を変えた案です。</p>
-  <div class="grid"><article class="card" data-id="existing-01" data-group="existing"
-      data-title="LSPD Command MDT" data-file="designs/existing-01-command-mdt.html" data-read="4" data-order="0">
-    <div class="preview"><span class="badge-no">デザイン 01</span>
-      <iframe loading="lazy" title="LSPD Command MDT プレビュー" src="designs/existing-01-command-mdt.html"></iframe></div>
-    <div class="body"><div><h3>LSPD Command MDT</h3><div class="sub">上官用管理端末</div></div>
-      <p class="desc">隊員一覧・評価シート作成・昇進審査キュー・指導／警告ログ・システム設定を備えた上官用MDT。</p>
-      <div class="tags"><span class="tag">ダーク</span><span class="tag">指揮</span><span class="tag">王道</span></div>
-      <div class="meta">向いている用途: 幹部・指揮官の常時表示<br>雰囲気: 重厚 / 見やすさ: ★★★★☆</div>
-      <div class="actions"><a class="open" href="designs/existing-01-command-mdt.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="existing-02" data-group="existing"
-      data-title="LSPD TAC-CMD" data-file="designs/existing-02-tac-cmd.html" data-read="5" data-order="1">
-    <div class="preview"><span class="badge-no">デザイン 02</span>
-      <iframe loading="lazy" title="LSPD TAC-CMD プレビュー" src="designs/existing-02-tac-cmd.html"></iframe></div>
-    <div class="body"><div><h3>LSPD TAC-CMD</h3><div class="sub">統合人員評価コンソール</div></div>
-      <p class="desc">戦術コンソール風の画面で隊員を選択し、人員評価を行う硬派な案。</p>
-      <div class="tags"><span class="tag">人事</span><span class="tag">審査</span><span class="tag">表中心</span></div>
-      <div class="meta">向いている用途: 昇進審査・人事管理<br>雰囲気: 実務 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/existing-02-tac-cmd.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="existing-03" data-group="existing"
-      data-title="LSPD Personnel" data-file="designs/existing-03-personnel.html" data-read="5" data-order="2">
-    <div class="preview"><span class="badge-no">デザイン 03</span>
-      <iframe loading="lazy" title="LSPD Personnel プレビュー" src="designs/existing-03-personnel.html"></iframe></div>
-    <div class="body"><div><h3>LSPD Personnel</h3><div class="sub">Modern Light・上官管理ポータル</div></div>
-      <p class="desc">明るいモダンライトで隊員評価リストを見せる上官管理ポータル。</p>
-      <div class="tags"><span class="tag">ライト</span><span class="tag">隊員</span><span class="tag">カード</span></div>
-      <div class="meta">向いている用途: 隊員一覧・所属確認<br>雰囲気: 明快 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/existing-03-personnel.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="existing-04" data-group="existing"
-      data-title="LSPD NEON MDT" data-file="designs/existing-04-neon-mdt.html" data-read="3" data-order="3">
-    <div class="preview"><span class="badge-no">デザイン 04</span>
-      <iframe loading="lazy" title="LSPD NEON MDT プレビュー" src="designs/existing-04-neon-mdt.html"></iframe></div>
-    <div class="body"><div><h3>LSPD NEON MDT</h3><div class="sub">グラスモーフィズム管理端末</div></div>
-      <p class="desc">ネオン×ガラス質の管理端末で隊員プロフィール一覧を見せる、配信映えする案。</p>
-      <div class="tags"><span class="tag">ネオン</span><span class="tag">配信映え</span><span class="tag">ゲーム感</span></div>
-      <div class="meta">向いている用途: 配信・ロールプレイ演出<br>雰囲気: 派手 / 見やすさ: ★★★☆☆</div>
-      <div class="actions"><a class="open" href="designs/existing-04-neon-mdt.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="existing-05" data-group="existing"
-      data-title="昇進審査・隊員管理ボード" data-file="designs/existing-05-promotion-kanban.html" data-read="4" data-order="4">
-    <div class="preview"><span class="badge-no">デザイン 05</span>
-      <iframe loading="lazy" title="昇進審査・隊員管理ボード プレビュー" src="designs/existing-05-promotion-kanban.html"></iframe></div>
-    <div class="body"><div><h3>昇進審査・隊員管理ボード</h3><div class="sub">Command Kanban</div></div>
-      <p class="desc">カンバン形式で昇進審査と隊員管理を進める。カンバンで審査の進み具合が一目で分かる。</p>
-      <div class="tags"><span class="tag">戦術</span><span class="tag">指令</span><span class="tag">等幅</span></div>
-      <div class="meta">向いている用途: 作戦・指令室ロール<br>雰囲気: 硬派 / 見やすさ: ★★★★☆</div>
-      <div class="actions"><a class="open" href="designs/existing-05-promotion-kanban.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-01" data-group="new"
-      data-title="評価シート Standard" data-file="designs/new-01-civic-light.html" data-read="5" data-order="5">
-    <div class="preview"><span class="badge-no">デザイン 06</span>
-      <iframe loading="lazy" title="評価シート Standard プレビュー" src="designs/new-01-civic-light.html"></iframe></div>
-    <div class="body"><div><h3>評価シート Standard</h3><div class="sub">王道フォーム・スライダー入力</div></div>
-      <p class="desc">評価シートの基本形。隊員とカテゴリを選び、5項目をスライダーで採点すると平均と判定がその場で出る、一番迷わない案。</p>
-      <div class="tags"><span class="tag">評価シート</span><span class="tag">王道</span><span class="tag">スライダー</span></div>
-      <div class="meta">向いている用途: 日常の定期評価<br>雰囲気: 公式 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-01-civic-light.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-02" data-group="new"
-      data-title="クイック評価" data-file="designs/new-02-midnight-glass.html" data-read="5" data-order="6">
-    <div class="preview"><span class="badge-no">デザイン 07</span>
-      <iframe loading="lazy" title="クイック評価 プレビュー" src="designs/new-02-midnight-glass.html"></iframe></div>
-    <div class="body"><div><h3>クイック評価</h3><div class="sub">大きなボタン・30秒で完了</div></div>
-      <p class="desc">現場の合間に片手で付けるクイック評価。項目ごとに大きな＋／−ボタンと定型コメントのチップで、30秒で1枚書き終える案。</p>
-      <div class="tags"><span class="tag">評価シート</span><span class="tag">クイック</span><span class="tag">大ボタン</span></div>
-      <div class="meta">向いている用途: 現場での即時評価<br>雰囲気: 実直 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-02-midnight-glass.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-03" data-group="new"
-      data-title="レーダーチャート評価" data-file="designs/new-03-dispatch-center.html" data-read="4" data-order="7">
-    <div class="preview"><span class="badge-no">デザイン 08</span>
-      <iframe loading="lazy" title="レーダーチャート評価 プレビュー" src="designs/new-03-dispatch-center.html"></iframe></div>
-    <div class="body"><div><h3>レーダーチャート評価</h3><div class="sub">5項目のバランスを可視化</div></div>
-      <p class="desc">採点するとレーダーチャートがリアルタイムに伸び、部署平均と重ねて強み・弱みが見える。面談でそのまま見せられる案。</p>
-      <div class="tags"><span class="tag">評価シート</span><span class="tag">レーダー</span><span class="tag">面談</span></div>
-      <div class="meta">向いている用途: 評価面談・フィードバック<br>雰囲気: 知的 / 見やすさ: ★★★★☆</div>
-      <div class="actions"><a class="open" href="designs/new-03-dispatch-center.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-04" data-group="new"
-      data-title="昇進審査シート" data-file="designs/new-04-personnel-dossier.html" data-read="5" data-order="8">
-    <div class="preview"><span class="badge-no">デザイン 09</span>
-      <iframe loading="lazy" title="昇進審査シート プレビュー" src="designs/new-04-personnel-dossier.html"></iframe></div>
-    <div class="body"><div><h3>昇進審査シート</h3><div class="sub">候補キュー＋審査チェックリスト</div></div>
-      <p class="desc">昇進審査に特化。候補者キューから選ぶと審査シートが開き、在籍・平均スコア・警告歴のチェックと承認／保留まで一画面で進む案。</p>
-      <div class="tags"><span class="tag">昇進審査</span><span class="tag">チェックリスト</span><span class="tag">承認</span></div>
-      <div class="meta">向いている用途: 昇進会議・審査<br>雰囲気: 重厚 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-04-personnel-dossier.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-05" data-group="new"
-      data-title="評価履歴タイムライン" data-file="designs/new-05-swiss-minimal.html" data-read="5" data-order="9">
-    <div class="preview"><span class="badge-no">デザイン 10</span>
-      <iframe loading="lazy" title="評価履歴タイムライン プレビュー" src="designs/new-05-swiss-minimal.html"></iframe></div>
-    <div class="body"><div><h3>評価履歴タイムライン</h3><div class="sub">過去シートと推移を並べる</div></div>
-      <p class="desc">隊員の評価履歴を時系列で見ながら新しいシートを書く案。スコアの推移グラフ付きで、伸びているか停滞しているかが分かる。</p>
-      <div class="tags"><span class="tag">評価履歴</span><span class="tag">推移</span><span class="tag">タイムライン</span></div>
-      <div class="meta">向いている用途: 継続的な育成・面談<br>雰囲気: 静謐 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-05-swiss-minimal.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-06" data-group="new"
-      data-title="一括評価マトリクス" data-file="designs/new-06-coastal-patrol.html" data-read="4" data-order="10">
-    <div class="preview"><span class="badge-no">デザイン 11</span>
-      <iframe loading="lazy" title="一括評価マトリクス プレビュー" src="designs/new-06-coastal-patrol.html"></iframe></div>
-    <div class="body"><div><h3>一括評価マトリクス</h3><div class="sub">全隊員×5項目を表で採点</div></div>
-      <p class="desc">月末の定期評価をまとめて付けるための表形式。セルをタップするたびにスコアが切り替わり、ヒートマップで全体の偏りも見える案。</p>
-      <div class="tags"><span class="tag">一括評価</span><span class="tag">表</span><span class="tag">ヒートマップ</span></div>
-      <div class="meta">向いている用途: 月末の定期評価まとめ<br>雰囲気: 実務 / 見やすさ: ★★★★☆</div>
-      <div class="actions"><a class="open" href="designs/new-06-coastal-patrol.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-07" data-group="new"
-      data-title="指導・改善シート" data-file="designs/new-07-night-shift-amber.html" data-read="5" data-order="11">
-    <div class="preview"><span class="badge-no">デザイン 12</span>
-      <iframe loading="lazy" title="指導・改善シート プレビュー" src="designs/new-07-night-shift-amber.html"></iframe></div>
-    <div class="body"><div><h3>指導・改善シート</h3><div class="sub">警告と改善計画に特化</div></div>
-      <p class="desc">指導・警告カテゴリ専用のシート。課題タグ、改善計画、次回確認日までを記録し、フォローアップ漏れを防ぐ案。</p>
-      <div class="tags"><span class="tag">指導</span><span class="tag">警告</span><span class="tag">改善計画</span></div>
-      <div class="meta">向いている用途: 指導記録・フォローアップ<br>雰囲気: 渋い / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-07-night-shift-amber.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-08" data-group="new"
-      data-title="表彰・推薦シート" data-file="designs/new-08-metro-blocks.html" data-read="4" data-order="12">
-    <div class="preview"><span class="badge-no">デザイン 13</span>
-      <iframe loading="lazy" title="表彰・推薦シート プレビュー" src="designs/new-08-metro-blocks.html"></iframe></div>
-    <div class="body"><div><h3>表彰・推薦シート</h3><div class="sub">表彰状プレビュー付き</div></div>
-      <p class="desc">表彰・優秀カテゴリ専用。推薦理由を選ぶと表彰状風のプレビューがその場で組み上がり、式典や発表にそのまま使える案。</p>
-      <div class="tags"><span class="tag">表彰</span><span class="tag">推薦</span><span class="tag">プレビュー</span></div>
-      <div class="meta">向いている用途: 表彰・優秀隊員の発表<br>雰囲気: 元気 / 見やすさ: ★★★★☆</div>
-      <div class="actions"><a class="open" href="designs/new-08-metro-blocks.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-09" data-group="new"
-      data-title="評価会議モード" data-file="designs/new-09-field-compact.html" data-read="5" data-order="13">
-    <div class="preview"><span class="badge-no">デザイン 14</span>
-      <iframe loading="lazy" title="評価会議モード プレビュー" src="designs/new-09-field-compact.html"></iframe></div>
-    <div class="body"><div><h3>評価会議モード</h3><div class="sub">大画面・1人ずつ審査</div></div>
-      <p class="desc">幹部会議で画面共有しながら1人ずつ審査するモード。大きな文字とスコア、承認／保留の投票カウントで会議がそのまま進む案。</p>
-      <div class="tags"><span class="tag">会議</span><span class="tag">大画面</span><span class="tag">投票</span></div>
-      <div class="meta">向いている用途: 幹部会議・昇進会議<br>雰囲気: 知的 / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-09-field-compact.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article>
-<article class="card" data-id="new-10" data-group="new"
-      data-title="カード式評価" data-file="designs/new-10-executive-analytics.html" data-read="5" data-order="14">
-    <div class="preview"><span class="badge-no">デザイン 15</span>
-      <iframe loading="lazy" title="カード式評価 プレビュー" src="designs/new-10-executive-analytics.html"></iframe></div>
-    <div class="body"><div><h3>カード式評価</h3><div class="sub">1枚ずつめくる評価カード</div></div>
-      <p class="desc">隊員カードを1枚ずつめくりながら星で採点していく案。スマホでも扱いやすく、評価が溜まった隊員を消化するのに向く。</p>
-      <div class="tags"><span class="tag">カード</span><span class="tag">星評価</span><span class="tag">スマホ</span></div>
-      <div class="meta">向いている用途: スマホでの評価消化<br>雰囲気: 爽やか / 見やすさ: ★★★★★</div>
-      <div class="actions"><a class="open" href="designs/new-10-executive-analytics.html">この案を開いて触る</a>
-      <button class="icon-btn fav" aria-pressed="false">☆ お気に入り</button>
-      <button class="icon-btn cmp" aria-pressed="false">比較に追加</button></div>
-    </div></article></div></section>
-  <p class="empty" id="empty">条件に合うデザイン案がありません。検索や絞り込みを変えてみてください。</p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>条件に合うデザインがありません。</p>
+
+  <h3>FiveM と連携するときの構成（このページ群はサンプルデータで動く見本です）</h3>
+  <div class="fm">
+    <div><b>1. データの保存</b>隊員・評価・報告書を、サーバーの MySQL（oxmysql）に保存します。</div>
+    <div><b>2. 窓口（API）</b>FiveMリソース auto3_police を作り、SetHttpHandler などで Web からの読み書きを受け付けます。</div>
+    <div><b>3. ログインと権限</b>Discord ログインなどで本人を確認し、階級に応じた操作かをサーバー側で判定します。</div>
+    <div><b>4. 画面の差し替え</b>新デザインは assets/data.js の配列を API の結果に置き換えます。入力値は必ずエスケープして表示します。</div>
+  </div>
 </main>
-<footer>気に入った案を「★ お気に入り」に入れておくと、次に開いたときも残ります（このブラウザ内のみ）。
-「比較に追加」で最大3案まで並べて見比べられます。表示データはすべてダミーです。</footer>
-<div class="compare-bar" id="compare-bar"><span id="compare-label"></span>
-<button id="compare-open">並べて比較する</button></div>
-<dialog id="compare-dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-<h2 style="margin:0">デザイン比較</h2><button class="icon-btn" id="compare-close">閉じる</button></div>
-<div class="compare-grid" id="compare-grid" style="margin-top:16px"></div></dialog>
+
+<div id="view" hidden>
+  <div class="in">
+    <button class="chip" id="back">← 一覧へ</button>
+    <button class="chip" id="prev">前の案</button>
+    <button class="chip" id="next">次の案</button>
+    <b id="vt"></b><span class="sp"></span>
+    <button class="chip" id="narrow">スマホ幅</button>
+    <a class="chip" id="open" target="_blank" rel="noopener">新しいタブで開く</a>
+  </div>
+  <div id="stage"><iframe id="frame" title="デザインのプレビュー"></iframe></div>
+</div>
+
 <script>
-const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
-let filter='all';
-const favs=new Set(JSON.parse(localStorage.getItem('lspd-favs')||'[]'));
-const compare=new Set();
-function saveFavs(){localStorage.setItem('lspd-favs',JSON.stringify([...favs]))}
-function apply(){
-  const kw=$('#q').value.trim().toLowerCase();let shown=0;
-  $$('.card').forEach(card=>{
-    const okFilter=filter==='all'||card.dataset.group===filter||(filter==='fav'&&favs.has(card.dataset.id));
-    const okKw=!kw||card.textContent.toLowerCase().includes(kw);
-    card.style.display=(okFilter&&okKw)?'':'none';if(okFilter&&okKw)shown++;
-  });
-  $$('.group-block').forEach(b=>{b.style.display=$$('.card',b).some(c=>c.style.display!=='none')?'':'none'});
-  $('#empty').style.display=shown?'none':'block';
-  $('#count').textContent=shown+' / 15 案を表示中';
+// [番号, ファイル名, 名前, 説明, 分類]  案を追加するときはここに1行足します
+const D = [
+ [1,'LSPD_Command_MDT_-_Design__1.html','Command MDT','左メニュー・一覧・右詳細の3カラム。定番で迷いにくい構成。','評価'],
+ [2,'LSPD_TAC-CMD_-_Design__2.html','TAC-CMD','角ばった戦術コンソール。情報量が多く、警戒レベル切替つき。','指揮'],
+ [3,'LSPD_Personnel_-_Design__3__Modern_Light_.html','Personnel (Modern Light)','白基調の一覧と右からのドロワー。事務作業向き。','評価'],
+ [4,'LSPD____NEON_MDT_-_Design__4.html','NEON MDT','ガラス調のカードとレーダーチャート。見た目を重視。','評価'],
+ [5,'LSPD_昇進審査_隊員管理ボード_-_Design__5__Kanban_.html','昇進審査カンバン','ドラッグで昇進ステータスを移動する会議向けボード。','評価'],
+ [6,'design06_dispatch.html','通信指令ボード','簡易マップで通報にユニットを割り当てます。','指揮'],
+ [7,'design07_shift.html','勤務シフト・タイムライン','24時間の帯で出勤状況と人手不足の時間を確認します。','勤怠'],
+ [8,'design08_org.html','組織図・指揮系統','上司と部下の関係をツリーで表示します。','人事'],
+ [9,'design09_report.html','事件・報告書デスク','メール風の3列で報告書の作成と承認をします。','記録'],
+ [10,'design10_search.html','市民・車両照会端末','手配・免停・盗難をすぐに検索します。','照会'],
+ [11,'design11_matrix.html','評価マトリクス','全員の点数を色分けした表で比較します。','評価'],
+ [12,'design12_field.html','巡回モバイル','大きなボタンで10コード送信とメモ。スマホ向き。','指揮'],
+ [13,'design13_bento.html','署内ポータル','お知らせ・承認・数値をまとめたトップページ。','総合'],
+ [14,'design14_training.html','研修・資格管理','修了した研修をチェック表で管理します。','人事'],
+ [15,'design15_gear.html','車両・装備管理','車両と装備の貸出・返却・整備を管理します。','装備']
+];
+const $ = s => document.querySelector(s);
+const url = d => 'designs/' + encodeURIComponent(d[1]);
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem('auto3_hub_fav') || '[]'); } catch (e) {}
+let filter = 'すべて', shown = D, cur = 0;
+
+// プレビューは画面に入ったものだけ読み込む (軽量化)
+const fit = pv => { const f = pv.querySelector('iframe'); if (f) f.style.transform = `scale(${pv.clientWidth / 1280})`; };
+const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)));
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const pv = e.target, f = document.createElement('iframe');
+  f.src = url(D[pv.dataset.i]); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+  pv.appendChild(f); fit(pv); io.unobserve(pv);
+}), { rootMargin: '200px' });
+
+// カードは一度だけ作り、絞り込みは表示の切り替えで行う
+$('#grid').innerHTML = D.map((d, i) => `<article class="card">
+  <button class="pv" data-open="${i}" data-i="${i}" aria-label="${d[2]}を開く"></button>
+  <div class="meta">
+    <div class="tags"><span class="tag">案 ${d[0]}</span><span class="tag">${d[4]}</span>${d[0] > 5 ? '<span class="tag new">新規</span>' : ''}</div>
+    <h2>${d[2]}</h2><p>${d[3]}</p>
+    <div class="acts"><button class="chip" data-open="${i}">開く</button><a class="chip" href="${url(d)}" target="_blank" rel="noopener">別タブ</a><span class="sp"></span><button class="chip fav" data-fav="${d[0]}">★ 候補</button></div>
+  </div></article>`).join('');
+document.querySelectorAll('.pv').forEach(p => { ro.observe(p); io.observe(p); });
+
+function render() {
+  const names = ['すべて', '既存の5案', '新規10案', '★候補', ...new Set(D.map(d => d[4]))];
+  $('#filters').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" data-f="${n}">${n}${n === '★候補' ? ` (${favs.length})` : ''}</button>`).join('');
+  const q = $('#q').value.trim().toLowerCase();
+  shown = D.filter(d => (filter === 'すべて' || (filter === '既存の5案' ? d[0] <= 5 : filter === '新規10案' ? d[0] > 5 : filter === '★候補' ? favs.includes(d[0]) : d[4] === filter))
+    && (d[2] + d[3] + d[4]).toLowerCase().includes(q));
+  [...$('#grid').children].forEach((c, i) => c.style.display = shown.includes(D[i]) ? '' : 'none');
+  document.querySelectorAll('[data-fav]').forEach(b => b.classList.toggle('on', favs.includes(+b.dataset.fav)));
+  $('#empty').hidden = shown.length > 0;
 }
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
-  filter=b.dataset.filter;
-  $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));apply();
-}));
-$('#q').addEventListener('input',apply);
-$('#sort').addEventListener('change',e=>{
-  const mode=e.target.value;
-  $$('.grid').forEach(grid=>{
-    const cards=$$('.card',grid).sort((a,b)=>{
-      if(mode==='read')return b.dataset.read-a.dataset.read;
-      if(mode==='name')return a.dataset.title.localeCompare(b.dataset.title,'ja');
-      return a.dataset.order-b.dataset.order;
-    });cards.forEach(c=>grid.appendChild(c));
-  });
-});
-$$('.fav').forEach(b=>{
-  const id=b.closest('.card').dataset.id;
-  const paint=()=>{b.setAttribute('aria-pressed',favs.has(id)?'true':'false');b.textContent=favs.has(id)?'★ お気に入り':'☆ お気に入り'};
-  paint();b.addEventListener('click',()=>{favs.has(id)?favs.delete(id):favs.add(id);saveFavs();paint();apply()});
-});
-function paintCompare(){
-  $('#compare-bar').classList.toggle('show',compare.size>0);
-  $('#compare-label').textContent='比較に '+compare.size+' 案を選択中（最大3案）';
+function show(d) {
+  cur = D.indexOf(d);
+  $('#frame').src = url(d); $('#open').href = url(d);
+  $('#vt').textContent = `案 ${d[0]}  ${d[2]}`;
+  $('#view').hidden = false; document.body.style.overflow = 'hidden';
 }
-$$('.cmp').forEach(b=>b.addEventListener('click',()=>{
-  const card=b.closest('.card'),id=card.dataset.id;
-  if(compare.has(id)){compare.delete(id);b.setAttribute('aria-pressed','false');b.textContent='比較に追加'}
-  else if(compare.size>=3){alert('比較できるのは最大3案までです')}
-  else{compare.add(id);b.setAttribute('aria-pressed','true');b.textContent='比較中 ✓'}
-  paintCompare();
-}));
-$('#compare-open').addEventListener('click',()=>{
-  const grid=$('#compare-grid');grid.innerHTML='';
-  grid.style.gridTemplateColumns='repeat('+compare.size+',1fr)';
-  compare.forEach(id=>{
-    const card=document.querySelector('.card[data-id="'+id+'"]');
-    const fig=document.createElement('figure');
-    fig.innerHTML='<figcaption></figcaption><iframe loading="lazy"></iframe>';
-    fig.querySelector('figcaption').textContent=card.dataset.title;
-    fig.querySelector('iframe').src=card.dataset.file;
-    grid.appendChild(fig);
-  });
-  $('#compare-dialog').showModal();
+function close() { $('#view').hidden = true; $('#frame').src = 'about:blank'; document.body.style.overflow = ''; }
+function step(n) { const list = shown.length ? shown : D; const i = list.indexOf(D[cur]); show(list[(i + n + list.length) % list.length]); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.open) show(D[b.dataset.open]);
+  if (b.dataset.f) { filter = b.dataset.f; render(); }
+  if (b.dataset.fav) {
+    const n = +b.dataset.fav;
+    favs = favs.includes(n) ? favs.filter(x => x !== n) : [...favs, n];
+    try { localStorage.setItem('auto3_hub_fav', JSON.stringify(favs)); } catch (err) {}
+    render();
+  }
 });
-$('#compare-close').addEventListener('click',()=>$('#compare-dialog').close());
-apply();
+$('#q').oninput = render;
+$('#back').onclick = close;
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#narrow').onclick = e => e.target.classList.toggle('on', $('#stage').classList.toggle('sm'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+render();
 </script>
-</body></html>
+</body>
+</html>

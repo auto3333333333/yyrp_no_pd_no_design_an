@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>研修・資格管理 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>td.n{text-align:center}td .btn{width:44px}.done{background:var(--ok)!important;color:#fff!important}
+.bar{display:inline-block;width:100px;height:8px;background:var(--hover);border-radius:9px;overflow:hidden;margin-right:8px}.bar i{display:block;height:100%;background:var(--accent)}</style>
+</head>
+<body class="t-paper">
+<header class="top"><div><h1>研修・資格管理</h1><small>マスを押すと修了／未修了が切り替わります</small></div><span class="sp"></span></header>
+<main class="wrap"><div class="row" style="margin-bottom:10px"><select id="d"></select><span class="muted" id="sum"></span></div><section class="card scroll"><table id="t"></table></section></main>
+<script src="../assets/data.js"></script>
+<script>const C=['基礎研修','無線','追跡運転','射撃','交渉','SWAT'];
+const D={1:[1,1,1,1,1,0],2:[1,1,1,1,0,0],3:[1,1,0,1,1,0],4:[1,1,1,0,0,0],5:[1,1,1,1,1,1],6:[1,0,0,0,0,0],7:[1,1,1,1,0,0],8:[1,1,0,1,0,0]};
+$('#d').innerHTML=['すべての部署',...new Set(OFFICERS.map(o=>o.dept))].map(d=>`<option>${d}</option>`).join('');
+function draw(){
+ const f=$('#d').value,l=OFFICERS.filter(o=>f==='すべての部署'||o.dept===f);
+ $('#t').innerHTML=`<tr><th>隊員</th>${C.map(c=>`<th>${c}</th>`).join('')}<th>達成率</th></tr>`+l.map(o=>{const r=Math.round(D[o.id].reduce((a,b)=>a+b,0)/C.length*100);return `<tr><td><b>${o.name}</b> <span class="muted">${o.rank}</span></td>${D[o.id].map((v,i)=>`<td class="n"><button class="btn sm ${v?'done':''}" data-o="${o.id}" data-i="${i}" aria-label="${C[i]}">${v?'✔':'―'}</button></td>`).join('')}<td><span class="bar"><i style="width:${r}%"></i></span>${r}%</td></tr>`}).join('');
+ $('#sum').textContent=`${l.length}名を表示`;
+}
+$('#d').onchange=draw;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){const a=D[b.dataset.o];a[b.dataset.i]=a[b.dataset.i]?0:1;draw()}});
+draw();</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>巡回モバイル | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.top{justify-content:center;text-align:center}.sp{display:none}
+.ph{max-width:420px;margin:0 auto;padding:16px 16px 90px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}.big .btn{padding:18px 6px;font-size:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px;background:var(--panel);border-top:1px solid var(--bd)}.nav .btn{flex:1;max-width:136px;padding:12px}</style>
+</head>
+<body class="">
+<header class="top"><div><h1>巡回モバイル</h1><small>現場でスマホから使う想定の大きなボタン</small></div><span class="sp"></span></header>
+<main class="ph">
+<section data-p="st"><div class="card"><h2>現在の状態</h2><b id="now" style="font-size:24px" class="ok">10-8 勤務中</b></div><div class="big" id="codes"></div><button class="btn" id="sos" style="width:100%;padding:16px;background:var(--danger);color:#fff">10-99 緊急応援を要請</button></section>
+<section data-p="memo" class="hide"><textarea id="m" rows="4" style="width:100%" placeholder="現場メモを入力"></textarea><button class="btn accent" id="add" style="width:100%;margin:8px 0 14px">メモを保存</button><div id="ms"></div></section>
+<section data-p="mem" class="hide" id="mem"></section>
+</main><nav class="nav"><button class="btn on" data-t="st">状態</button><button class="btn" data-t="memo">メモ</button><button class="btn" data-t="mem">隊員</button></nav>
+<script src="../assets/data.js"></script>
+<script>$('#codes').innerHTML=['10-8 勤務中','10-6 対応中','10-7 休憩','10-23 現着','10-15 護送中','10-42 退勤'].map(c=>`<button class="btn" data-c="${c}">${c}</button>`).join('');
+$$('[data-c]').forEach(b=>b.onclick=()=>{$('#now').textContent=b.dataset.c;toast(b.dataset.c+' を送信しました（見本）')});
+$('#sos').onclick=()=>confirm('緊急応援を要請しますか？')&&toast('緊急応援を要請しました（見本）');
+$$('[data-t]').forEach(b=>b.onclick=()=>{$$('[data-t]').forEach(x=>x.classList.toggle('on',x===b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==b.dataset.t))});
+$('#add').onclick=()=>{const v=$('#m').value.trim();if(!v)return toast('メモが空です');$('#ms').insertAdjacentHTML('afterbegin',`<div class="card" style="margin-bottom:8px"><small class="muted">${new Date().toLocaleTimeString('ja-JP')}</small><p>${esc(v)}</p></div>`);$('#m').value=''};
+$('#mem').innerHTML=OFFICERS.map(o=>`<div class="item row"><b>${o.cs}</b>${o.name}<span class="sp" style="display:block"></span><span class="${o.on?'ok':'muted'}">${o.on?'勤務中':'オフ'}</span></div>`).join('');</script>
+</body>
+</html>

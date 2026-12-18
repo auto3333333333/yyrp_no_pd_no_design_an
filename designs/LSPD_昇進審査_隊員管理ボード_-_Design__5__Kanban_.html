@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD 昇進審査・隊員管理ボード | Command Kanban</title>
+    <style>
+        /* ===== デザイン・カラートークン ===== */
+        :root {
+            --bg-base: #111827;
+            --bg-column: #1F2937;
+            --bg-card: #111827;
+            --bg-card-hover: #263244;
+            --border-subtle: #374151;
+            --text-main: #F9FAFB;
+            --text-sub: #9CA3AF;
+            --text-muted: #6B7280;
+
+            --accent-emerald: #10B981;
+            --accent-emerald-hover: #059669;
+            --accent-blue: #3B82F6;
+            --accent-slate: #94A3B8;
+            --accent-amber: #F59E0B;
+            --accent-rose: #F43F5E;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ===== カスタムスクロールバー ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(17, 24, 39, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+
+        /* ===== 1. トップヘッダーバー ===== */
+        .app-header {
+            background-color: rgba(31, 41, 55, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.2));
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-emerald);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--text-main);
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 1px;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-control, .select-control {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-control.search {
+            padding-left: 32px;
+            width: 230px;
+        }
+
+        .input-control:focus, .select-control:focus {
+            border-color: var(--accent-emerald);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-emerald);
+            color: #06281E;
+            font-weight: 700;
+            font-size: 13px;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-emerald-hover);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .header-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .summary-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-sub);
+        }
+
+        .pill strong {
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .board-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 2. カンバン・ボード ===== */
+        .board-wrapper {
+            flex: 1;
+            padding: 20px 24px 28px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 16px;
+            min-height: calc(100vh - 150px);
+            align-items: flex-start;
+            padding-bottom: 10px;
+        }
+
+        .kanban-column {
+            background-color: var(--bg-column);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            width: 300px;
+            min-width: 300px;
+            max-height: calc(100vh - 158px);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .kanban-column.drag-over {
+            border-color: var(--accent-emerald);
+            background-color: #243044;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+        .column-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .column-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .column-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .column-count {
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-sub);
+        }
+
+        .column-body {
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 140px;
+            flex: 1;
+        }
+
+        .column-empty {
+            border: 1px dashed var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 20px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 3. 隊員カード ===== */
+        .officer-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px;
+            cursor: grab;
+            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .officer-card:hover {
+            background-color: var(--bg-card-hover);
+            border-color: #4B5563;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .officer-card:active {
+            cursor: grabbing;
+        }
+
+        .officer-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.98);
+            border-color: var(--accent-emerald);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .callsign-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .drag-handle {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .callsign {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .dept-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .dept-patrol { background: rgba(59, 130, 246, 0.14); color: #93C5FD; border-color: rgba(59, 130, 246, 0.3); }
+        .dept-traffic { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border-color: rgba(245, 158, 11, 0.3); }
+        .dept-detective { background: rgba(168, 85, 247, 0.14); color: #D8B4FE; border-color: rgba(168, 85, 247, 0.3); }
+        .dept-swat { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; border-color: rgba(244, 63, 94, 0.3); }
+
+        .officer-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .officer-rank {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 9px;
+            border-top: 1px solid rgba(55, 65, 81, 0.7);
+            gap: 8px;
+        }
+
+        .score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(17, 24, 39, 0.75);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .score-high { color: #34D399; border-color: rgba(16, 185, 129, 0.35); }
+        .score-mid { color: #FBBF24; border-color: rgba(245, 158, 11, 0.35); }
+        .score-low { color: #FB7185; border-color: rgba(244, 63, 94, 0.35); }
+
+        .unread-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #FEF3C7;
+            background-color: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        /* ===== 4. モーダル ===== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .modal-dialog {
+            background-color: var(--bg-column);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-modal);
+            overflow: hidden;
+            animation: slideUp 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: rgba(17, 24, 39, 0.55);
+        }
+
+        .modal-officer-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+        }
+
+        .modal-status-bar {
+            padding: 10px 22px;
+            background-color: rgba(17, 24, 39, 0.35);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .modal-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 22px;
+            gap: 20px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 12px 2px;
+            cursor: pointer;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-emerald);
+            border-bottom-color: var(--accent-emerald);
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .score-slider-row {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .score-slider-row input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-emerald);
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .preview-avg-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+
+        .preview-avg-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent-emerald);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .textarea-control {
+            width: 100%;
+            min-height: 86px;
+            resize: vertical;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .textarea-control:focus {
+            border-color: var(--accent-emerald);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            color: var(--text-main);
+            border-color: #6B7280;
+        }
+
+        /* ===== 履歴タイムライン ===== */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .timeline-item {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: var(--radius-sm);
+            padding: 11px 13px;
+        }
+
+        .timeline-item.type-eval {
+            border-left-color: var(--accent-emerald);
+        }
+
+        .timeline-item.type-warn {
+            border-left-color: var(--accent-rose);
+        }
+
+        .timeline-item.type-status {
+            border-left-color: var(--accent-amber);
+        }
+
+        .timeline-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .timeline-tag {
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .timeline-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* ===== 5. トースト通知 ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 80;
+            pointer-events: none;
+        }
+
+        .toast {
+            background-color: #1F2937;
+            border: 1px solid var(--accent-emerald);
+            color: var(--text-main);
+            padding: 11px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: toastIn 0.22s ease;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== トップヘッダーバー ===== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">LSPD 昇進審査・隊員管理ボード</h1>
+                    <p class="brand-sub">FiveM 上官用コマンドカンバン // 昇進会議・評価レビューモード</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="search-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" class="input-control search" placeholder="名前・コールサイン・階級で検索">
+                </div>
+
+                <select id="deptFilter" class="select-control" aria-label="部署フィルタ">
+                    <option value="すべて">部署: すべて</option>
+                    <option value="パトロール">パトロール</option>
+                    <option value="交通">交通</option>
+                    <option value="捜査">捜査</option>
+                    <option value="SWAT">SWAT</option>
+                </select>
+
+                <button id="addCardBtn" class="btn-primary" type="button">
+                    <span>＋ 隊員カード追加</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="header-bottom">
+            <div class="summary-pills">
+                <div class="pill">
+                    <span class="pill-dot" style="background: #60A5FA;"></span>
+                    総隊員数 <strong id="statTotal">0</strong>
+                </div>
+                <div class="pill">
+                    <span class="pill-dot" style="background: var(--accent-amber);"></span>
+                    昇進審査待ち <strong id="statPending">0</strong>
+                </div>
+                <div class="pill">
+                    <span class="pill-dot" style="background: var(--accent-emerald);"></span>
+                    最終承認 <strong id="statApproved">0</strong>
+                </div>
+                <div class="pill">
+                    <span class="pill-dot" style="background: var(--accent-rose);"></span>
+                    要改善 / 指導 <strong id="statWarning">0</strong>
+                </div>
+            </div>
+            <p class="board-hint">カードをドラッグ＆ドロップしてステータスを変更・クリックで評価シートを開く</p>
+        </div>
+    </header>
+
+    <!-- ===== カンバン・ボード本体 ===== -->
+    <main class="board-wrapper">
+        <div class="kanban-board" id="kanbanBoard">
+            <!-- JSで5レーンを動的生成 -->
+        </div>
+    </main>
+
+    <!-- ===== 隊員詳細・評価モーダル ===== -->
+    <div class="modal-backdrop" id="officerModal" role="dialog" aria-modal="true" aria-labelledby="modalOfficerName">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalOfficerName" style="font-size: 18px; font-weight: 700;">隊員名</h2>
+                    <div class="modal-officer-meta">
+                        <span id="modalCallsign" class="callsign">#000</span>
+                        <span id="modalRank">Officer II</span>
+                        <span id="modalDeptBadge" class="dept-badge dept-patrol">パトロール</span>
+                        <span id="modalScoreBadge" class="score-pill score-high">4.5 / 5.0</span>
+                    </div>
+                </div>
+                <button class="modal-close" id="closeModalBtn" type="button" aria-label="閉じる">&times;</button>
+            </div>
+
+            <div class="modal-status-bar">
+                <span>現在のステータスレーン</span>
+                <select id="modalStatusSelect" class="select-control" style="padding: 5px 10px; font-size: 12px;">
+                    <option value="training">研修中</option>
+                    <option value="active">通常勤務</option>
+                    <option value="pending">昇進審査待ち</option>
+                    <option value="approved">最終承認</option>
+                    <option value="warning">要改善 / 指導</option>
+                </select>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="eval" type="button">評価入力・更新</button>
+                <button class="tab-btn" data-tab="history" type="button">履歴・メモ (<span id="historyCount">0</span>)</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- タブ1: 評価入力 -->
+                <div class="tab-panel active" id="tab-eval">
+                    <form id="evalForm">
+                        <div class="form-group">
+                            <label class="form-label" for="evalCategory">評価カテゴリ</label>
+                            <select id="evalCategory" class="select-control" style="width: 100%;">
+                                <option value="昇進審査">昇進審査</option>
+                                <option value="定期評価">定期評価</option>
+                                <option value="警告・指導">警告・指導</option>
+                            </select>
+                        </div>
+
+                        <div class="score-slider-row">
+                            <div class="form-label" style="margin-bottom: 0;">
+                                <span>無線対応 (Radio Discipline)</span>
+                                <strong id="valRadio" style="color: var(--accent-emerald);">4.0</strong>
+                            </div>
+                            <input type="range" id="sliderRadio" min="1.0" max="5.0" step="0.1" value="4.0">
+                        </div>
+
+                        <div class="score-slider-row">
+                            <div class="form-label" style="margin-bottom: 0;">
+                                <span>運転技術 (Driving / Pursuit)</span>
+                                <strong id="valDriving" style="color: var(--accent-emerald);">4.0</strong>
+                            </div>
+                            <input type="range" id="sliderDriving" min="1.0" max="5.0" step="0.1" value="4.0">
+                        </div>
+
+                        <div class="score-slider-row">
+                            <div class="form-label" style="margin-bottom: 0;">
+                                <span>RP・市民対応 (Roleplay Quality)</span>
+                                <strong id="valRp" style="color: var(--accent-emerald);">4.0</strong>
+                            </div>
+                            <input type="range" id="sliderRp" min="1.0" max="5.0" step="0.1" value="4.0">
+                        </div>
+
+                        <div class="preview-avg-box">
+                            <span>新しい総合平均スコア（プレビュー）</span>
+                            <span class="preview-avg-value" id="previewAvg">4.0 / 5.0</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="evalComment">上官コメント・メモ</label>
+                            <textarea id="evalComment" class="textarea-control" placeholder="良かった点、昇進理由、または指導事項を入力してください..." required></textarea>
+                        </div>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="clearUnreadCheck" checked>
+                            <span>保存時に「未読メモ」バッジをクリアする</span>
+                        </label>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn-secondary" id="cancelModalBtn">キャンセル</button>
+                            <button type="submit" class="btn-primary">保存して反映</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- タブ2: 履歴・メモ -->
+                <div class="tab-panel" id="tab-history">
+                    <div class="timeline" id="historyTimeline"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 新規隊員カード追加モーダル ===== -->
+    <div class="modal-backdrop" id="addOfficerModal" role="dialog" aria-modal="true">
+        <div class="modal-dialog" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2 style="font-size: 16px; font-weight: 700;">新規隊員カードを追加</h2>
+                <button class="modal-close" id="closeAddModalBtn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addOfficerForm">
+                    <div class="form-group">
+                        <label class="form-label" for="newCallsign">コールサイン / バッジ</label>
+                        <input type="text" id="newCallsign" class="input-control" style="width: 100%;" placeholder="例: #152" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="newName">隊員名</label>
+                        <input type="text" id="newName" class="input-control" style="width: 100%;" placeholder="例: 佐藤 翔太 (Shota Sato)" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="newRank">現在の階級</label>
+                        <input type="text" id="newRank" class="input-control" style="width: 100%;" placeholder="例: Cadet / Officer I" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="newDept">部署</label>
+                        <select id="newDept" class="select-control" style="width: 100%;">
+                            <option value="パトロール">パトロール</option>
+                            <option value="交通">交通</option>
+                            <option value="捜査">捜査</option>
+                            <option value="SWAT">SWAT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="newStatus">初期レーン</label>
+                        <select id="newStatus" class="select-control" style="width: 100%;">
+                            <option value="training">研修中</option>
+                            <option value="active">通常勤務</option>
+                            <option value="pending">昇進審査待ち</option>
+                            <option value="approved">最終承認</option>
+                            <option value="warning">要改善 / 指導</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions" style="margin-top: 18px;">
+                        <button type="button" class="btn-secondary" id="cancelAddModalBtn">キャンセル</button>
+                        <button type="submit" class="btn-primary">ボードに追加</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== トースト通知エリア ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        /* ===== レーン定義 ===== */
+        const COLUMNS = [
+            { id: 'training', title: '研修中', color: '#3B82F6' },
+            { id: 'active', title: '通常勤務', color: '#94A3B8' },
+            { id: 'pending', title: '昇進審査待ち', color: '#F59E0B' },
+            { id: 'approved', title: '最終承認', color: '#10B981' },
+            { id: 'warning', title: '要改善 / 指導', color: '#F43F5E' }
+        ];
+
+        /* ===== 部署バッジのクラス ===== */
+        const DEPT_CLASS_MAP = {
+            'パトロール': 'dept-patrol',
+            '交通': 'dept-traffic',
+            '捜査': 'dept-detective',
+            'SWAT': 'dept-swat'
+        };
+
+        /* ===== サンプル隊員データ（9名） ===== */
+        let officers = [
+            {
+                id: 'off-1',
+                callsign: '#104',
+                name: '黒崎 蓮 (Ren Kurosaki)',
+                rank: 'Sergeant',
+                dept: 'SWAT',
+                status: 'approved',
+                radio: 4.8,
+                driving: 4.6,
+                rp: 4.9,
+                score: 4.8,
+                unread: 0,
+                history: [
+                    { type: 'eval', tag: '昇進審査', author: '署長 / Captain', time: '2026/12/17 21:10', text: '銀行強盗対応時の指揮と無線統制が的確。Lieutenantへの昇進を最終承認。' },
+                    { type: 'status', tag: 'レーン移動', author: '上官 / Command', time: '2026/12/17 21:12', text: '「昇進審査待ち」から「最終承認」へ移動しました。' }
+                ]
+            },
+            {
+                id: 'off-2',
+                callsign: '#118',
+                name: '白石 紬 (Tsumugi Shiraishi)',
+                rank: 'Officer III',
+                dept: '捜査',
+                status: 'pending',
+                radio: 4.5,
+                driving: 4.2,
+                rp: 4.9,
+                score: 4.5,
+                unread: 2,
+                history: [
+                    { type: 'eval', tag: '定期評価', author: '警部補 / Lt.', time: '2026/12/16 19:40', text: '尋問RPが非常に丁寧で証拠整理能力が高い。Detective昇進を強く推薦。' },
+                    { type: 'status', tag: 'レーン移動', author: '警部補 / Lt.', time: '2026/12/16 19:45', text: '「通常勤務」から「昇進審査待ち」へ移動しました。' }
+                ]
+            },
+            {
+                id: 'off-3',
+                callsign: '#121',
+                name: '高橋 健太 (Kenta Takahashi)',
+                rank: 'Senior Officer',
+                dept: '交通',
+                status: 'pending',
+                radio: 4.3,
+                driving: 4.8,
+                rp: 4.4,
+                score: 4.5,
+                unread: 1,
+                history: [
+                    { type: 'eval', tag: '昇進審査', author: '巡査部長 / Sgt.', time: '2026/12/15 22:05', text: '高速追跡時の安全性とコード3運転技術は署内トップクラス。' }
+                ]
+            },
+            {
+                id: 'off-4',
+                callsign: '#132',
+                name: '田中 彩花 (Ayaka Tanaka)',
+                rank: 'Officer II',
+                dept: 'パトロール',
+                status: 'active',
+                radio: 4.1,
+                driving: 3.9,
+                rp: 4.3,
+                score: 4.1,
+                unread: 0,
+                history: [
+                    { type: 'eval', tag: '定期評価', author: '巡査部長 / Sgt.', time: '2026/12/12 20:15', text: '日常の職務質問・交通切符対応が安定しており市民からの評価も良好。' }
+                ]
+            },
+            {
+                id: 'off-5',
+                callsign: '#137',
+                name: '鈴木 陸 (Riku Suzuki)',
+                rank: 'Officer II',
+                dept: '交通',
+                status: 'active',
+                radio: 3.8,
+                driving: 4.2,
+                rp: 3.7,
+                score: 3.9,
+                unread: 0,
+                history: [
+                    { type: 'eval', tag: '定期評価', author: '警部補 / Lt.', time: '2026/12/10 18:30', text: '検問の配置や応援要請のタイミングが改善されている。' }
+                ]
+            },
+            {
+                id: 'off-6',
+                callsign: '#144',
+                name: '伊藤 湊 (Minato Ito)',
+                rank: 'Officer I',
+                dept: 'パトロール',
+                status: 'training',
+                radio: 3.2,
+                driving: 3.5,
+                rp: 3.8,
+                score: 3.5,
+                unread: 1,
+                history: [
+                    { type: 'eval', tag: '定期評価', author: 'FTO指導官', time: '2026/12/17 23:00', text: '10コードの暗記がほぼ完了。次回は単独での交通停止ロールプレイを評価予定。' }
+                ]
+            },
+            {
+                id: 'off-7',
+                callsign: '#149',
+                name: '渡辺 結衣 (Yui Watanabe)',
+                rank: 'Cadet',
+                dept: 'パトロール',
+                status: 'training',
+                radio: 3.0,
+                driving: 3.3,
+                rp: 4.0,
+                score: 3.4,
+                unread: 0,
+                history: [
+                    { type: 'status', tag: 'レーン移動', author: '人事 / HR', time: '2026/12/14 15:00', text: '新規採用。研修中レーンに登録しました。' }
+                ]
+            },
+            {
+                id: 'off-8',
+                callsign: '#112',
+                name: '山本 大輝 (Daiki Yamamoto)',
+                rank: 'Officer II',
+                dept: 'SWAT',
+                status: 'warning',
+                radio: 2.5,
+                driving: 3.1,
+                rp: 2.6,
+                score: 2.7,
+                unread: 2,
+                history: [
+                    { type: 'warn', tag: '警告・指導', author: '署長 / Captain', time: '2026/12/16 23:40', text: '突入時の無線確認漏れおよび発砲規定違反の疑い。再講習を必須とする。' }
+                ]
+            },
+            {
+                id: 'off-9',
+                callsign: '#109',
+                name: '中村 翔 (Sho Nakamura)',
+                rank: 'Detective I',
+                dept: '捜査',
+                status: 'approved',
+                radio: 4.6,
+                driving: 4.4,
+                rp: 4.8,
+                score: 4.6,
+                unread: 0,
+                history: [
+                    { type: 'eval', tag: '昇進審査', author: '署長 / Captain', time: '2026/12/13 21:00', text: '大規模組織犯罪の証拠保全を完遂。Senior Detective昇進を承認。' }
+                ]
+            }
+        ];
+
+        let draggedOfficerId = null;
+        let activeOfficerId = null;
+
+        /* ===== ユーティリティ ===== */
+        function getNowFormatted() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function getScoreClass(score) {
+            if (score >= 4.2) return 'score-high';
+            if (score >= 3.2) return 'score-mid';
+            return 'score-low';
+        }
+
+        function getColumnTitle(statusId) {
+            const col = COLUMNS.find(c => c.id === statusId);
+            return col ? col.title : statusId;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span style="color:#10B981;">✔</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'opacity 0.25s, transform 0.25s';
+                setTimeout(() => toast.remove(), 260);
+            }, 2800);
+        }
+
+        /* ===== フィルタリング ===== */
+        function getFilteredOfficers() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const dept = document.getElementById('deptFilter').value;
+
+            return officers.filter(o => {
+                const matchDept = dept === 'すべて' || o.dept === dept;
+                const matchQuery = !query ||
+                    o.name.toLowerCase().includes(query) ||
+                    o.callsign.toLowerCase().includes(query) ||
+                    o.rank.toLowerCase().includes(query);
+                return matchDept && matchQuery;
+            });
+        }
+
+        /* ===== ボード描画 ===== */
+        function renderBoard() {
+            const board = document.getElementById('kanbanBoard');
+            board.innerHTML = '';
+
+            const filtered = getFilteredOfficers();
+
+            // サマリー更新（全体ベース）
+            document.getElementById('statTotal').textContent = officers.length;
+            document.getElementById('statPending').textContent = officers.filter(o => o.status === 'pending').length;
+            document.getElementById('statApproved').textContent = officers.filter(o => o.status === 'approved').length;
+            document.getElementById('statWarning').textContent = officers.filter(o => o.status === 'warning').length;
+
+            COLUMNS.forEach(col => {
+                const colOfficers = filtered.filter(o => o.status === col.id);
+
+                const colEl = document.createElement('section');
+                colEl.className = 'kanban-column';
+                colEl.dataset.status = col.id;
+
+                colEl.innerHTML = `
+                    <div class="column-header">
+                        <div class="column-title-group">
+                            <span class="status-dot" style="background-color: ${col.color};"></span>
+                            <h2 class="column-title">${col.title}</h2>
+                        </div>
+                        <span class="column-count">${colOfficers.length}</span>
+                    </div>
+                    <div class="column-body" data-status="${col.id}"></div>
+                `;
+
+                const bodyEl = colEl.querySelector('.column-body');
+
+                if (colOfficers.length === 0) {
+                    const emptyEl = document.createElement('div');
+                    emptyEl.className = 'column-empty';
+                    emptyEl.textContent = 'ここにカードをドロップ';
+                    bodyEl.appendChild(emptyEl);
+                } else {
+                    colOfficers.forEach(o => {
+                        const card = document.createElement('article');
+                        card.className = 'officer-card';
+                        card.draggable = true;
+                        card.dataset.id = o.id;
+
+                        const deptCls = DEPT_CLASS_MAP[o.dept] || 'dept-patrol';
+                        const scoreCls = getScoreClass(o.score);
+                        const unreadHtml = o.unread > 0
+                            ? `<span class="unread-badge">未読メモ ${o.unread}</span>`
+                            : `<span style="font-size:11px; color:var(--text-muted);">確認済</span>`;
+
+                        card.innerHTML = `
+                            <div class="card-top">
+                                <div class="callsign-wrap">
+                                    <span class="drag-handle" title="ドラッグして移動">⋮⋮</span>
+                                    <span class="callsign">${o.callsign}</span>
+                                </div>
+                                <span class="dept-badge ${deptCls}">${o.dept}</span>
+                            </div>
+                            <div class="officer-name">${o.name}</div>
+                            <div class="officer-rank">${o.rank}</div>
+                            <div class="card-footer">
+                                <span class="score-pill ${scoreCls}">★ ${o.score.toFixed(1)} / 5.0</span>
+                                ${unreadHtml}
+                            </div>
+                        `;
+
+                        // ドラッグイベント
+                        card.addEventListener('dragstart', (e) => {
+                            draggedOfficerId = o.id;
+                            card.classList.add('dragging');
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', o.id);
+                        });
+
+                        card.addEventListener('dragend', () => {
+                            card.classList.remove('dragging');
+                            draggedOfficerId = null;
+                            document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('drag-over'));
+                        });
+
+                        // クリックで詳細モーダルを開く
+                        card.addEventListener('click', () => openOfficerModal(o.id));
+
+                        bodyEl.appendChild(card);
+                    });
+                }
+
+                // ドロップゾーンイベント
+                colEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    colEl.classList.add('drag-over');
+                });
+
+                colEl.addEventListener('dragleave', (e) => {
+                    if (!colEl.contains(e.relatedTarget)) {
+                        colEl.classList.remove('drag-over');
+                    }
+                });
+
+                colEl.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    colEl.classList.remove('drag-over');
+                    const id = e.dataTransfer.getData('text/plain') || draggedOfficerId;
+                    if (!id) return;
+                    moveOfficerStatus(id, col.id);
+                });
+
+                board.appendChild(colEl);
+            });
+        }
+
+        /* ===== ステータス移動 ===== */
+        function moveOfficerStatus(officerId, newStatus) {
+            const o = officers.find(x => x.id === officerId);
+            if (!o || o.status === newStatus) return;
+
+            const oldTitle = getColumnTitle(o.status);
+            const newTitle = getColumnTitle(newStatus);
+            o.status = newStatus;
+
+            o.history.unshift({
+                type: 'status',
+                tag: 'レーン移動',
+                author: '上官 / Command',
+                time: getNowFormatted(),
+                text: `「${oldTitle}」から「${newTitle}」へ移動しました。`
+            });
+
+            renderBoard();
+            showToast(`${o.name} を「${newTitle}」に移動しました`);
+        }
+
+        /* ===== 詳細モーダル操作 ===== */
+        function openOfficerModal(id) {
+            const o = officers.find(x => x.id === id);
+            if (!o) return;
+            activeOfficerId = id;
+
+            document.getElementById('modalOfficerName').textContent = o.name;
+            document.getElementById('modalCallsign').textContent = o.callsign;
+            document.getElementById('modalRank').textContent = o.rank;
+
+            const deptBadge = document.getElementById('modalDeptBadge');
+            deptBadge.textContent = o.dept;
+            deptBadge.className = `dept-badge ${DEPT_CLASS_MAP[o.dept] || 'dept-patrol'}`;
+
+            const scoreBadge = document.getElementById('modalScoreBadge');
+            scoreBadge.textContent = `★ ${o.score.toFixed(1)} / 5.0`;
+            scoreBadge.className = `score-pill ${getScoreClass(o.score)}`;
+
+            document.getElementById('modalStatusSelect').value = o.status;
+
+            // スライダー初期値
+            document.getElementById('sliderRadio').value = o.radio;
+            document.getElementById('sliderDriving').value = o.driving;
+            document.getElementById('sliderRp').value = o.rp;
+            updateSliderPreview();
+
+            document.getElementById('evalComment').value = '';
+            document.getElementById('clearUnreadCheck').checked = true;
+
+            renderHistory(o);
+            switchTab('eval');
+            document.getElementById('officerModal').classList.add('open');
+        }
+
+        function closeOfficerModal() {
+            document.getElementById('officerModal').classList.remove('open');
+            activeOfficerId = null;
+        }
+
+        function renderHistory(o) {
+            document.getElementById('historyCount').textContent = o.history.length;
+            const timeline = document.getElementById('historyTimeline');
+            timeline.innerHTML = '';
+
+            if (o.history.length === 0) {
+                timeline.innerHTML = '<div class="column-empty">まだ履歴がありません。</div>';
+                return;
+            }
+
+            o.history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `timeline-item type-${item.type}`;
+                div.innerHTML = `
+                    <div class="timeline-meta">
+                        <span class="timeline-tag">${item.tag}</span>
+                        <span>${item.time} ・ ${item.author}</span>
+                    </div>
+                    <p class="timeline-text">${item.text}</p>
+                `;
+                timeline.appendChild(div);
+            });
+        }
+
+        function updateSliderPreview() {
+            const r = parseFloat(document.getElementById('sliderRadio').value);
+            const d = parseFloat(document.getElementById('sliderDriving').value);
+            const rp = parseFloat(document.getElementById('sliderRp').value);
+            document.getElementById('valRadio').textContent = r.toFixed(1);
+            document.getElementById('valDriving').textContent = d.toFixed(1);
+            document.getElementById('valRp').textContent = rp.toFixed(1);
+            const avg = (r + d + rp) / 3;
+            document.getElementById('previewAvg').textContent = `${avg.toFixed(1)} / 5.0`;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.getElementById('tab-eval').classList.toggle('active', tabName === 'eval');
+            document.getElementById('tab-history').classList.toggle('active', tabName === 'history');
+        }
+
+        /* ===== イベントリスナー登録 ===== */
+        document.getElementById('searchInput').addEventListener('input', renderBoard);
+        document.getElementById('deptFilter').addEventListener('change', renderBoard);
+
+        ['sliderRadio', 'sliderDriving', 'sliderRp'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateSliderPreview);
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeOfficerModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeOfficerModal);
+        document.getElementById('officerModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeOfficerModal();
+        });
+
+        // モーダル内のステータスドロップダウン変更
+        document.getElementById('modalStatusSelect').addEventListener('change', (e) => {
+            if (!activeOfficerId) return;
+            moveOfficerStatus(activeOfficerId, e.target.value);
+            const o = officers.find(x => x.id === activeOfficerId);
+            if (o) renderHistory(o);
+        });
+
+        // 評価フォーム保存
+        document.getElementById('evalForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const o = officers.find(x => x.id === activeOfficerId);
+            if (!o) return;
+
+            const r = parseFloat(document.getElementById('sliderRadio').value);
+            const d = parseFloat(document.getElementById('sliderDriving').value);
+            const rp = parseFloat(document.getElementById('sliderRp').value);
+            const avg = (r + d + rp) / 3;
+            const category = document.getElementById('evalCategory').value;
+            const comment = document.getElementById('evalComment').value.trim();
+
+            o.radio = r;
+            o.driving = d;
+            o.rp = rp;
+            o.score = Math.round(avg * 10) / 10;
+
+            if (document.getElementById('clearUnreadCheck').checked) {
+                o.unread = 0;
+            }
+
+            o.history.unshift({
+                type: category === '警告・指導' ? 'warn' : 'eval',
+                tag: category,
+                author: '上官 / Command',
+                time: getNowFormatted(),
+                text: `[平均 ${o.score.toFixed(1)} | 無線 ${r.toFixed(1)} / 運転 ${d.toFixed(1)} / RP ${rp.toFixed(1)}] ${comment}`
+            });
+
+            renderBoard();
+            closeOfficerModal();
+            showToast(`${o.name} の評価シートを保存しました（★ ${o.score.toFixed(1)}）`);
+        });
+
+        /* ===== 新規隊員カード追加モーダル ===== */
+        const addModal = document.getElementById('addOfficerModal');
+        document.getElementById('addCardBtn').addEventListener('click', () => addModal.classList.add('open'));
+        document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.remove('open'));
+        document.getElementById('cancelAddModalBtn').addEventListener('click', () => addModal.classList.remove('open'));
+        addModal.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) addModal.classList.remove('open');
+        });
+
+        document.getElementById('addOfficerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const callsign = document.getElementById('newCallsign').value.trim();
+            const name = document.getElementById('newName').value.trim();
+            const rank = document.getElementById('newRank').value.trim();
+            const dept = document.getElementById('newDept').value;
+            const status = document.getElementById('newStatus').value;
+
+            officers.unshift({
+                id: 'off-' + Date.now(),
+                callsign,
+                name,
+                rank,
+                dept,
+                status,
+                radio: 3.5,
+                driving: 3.5,
+                rp: 3.5,
+                score: 3.5,
+                unread: 1,
+                history: [
+                    {
+                        type: 'status',
+                        tag: '新規登録',
+                        author: '上官 / Command',
+                        time: getNowFormatted(),
+                        text: `「${getColumnTitle(status)}」レーンに新規登録しました。`
+                    }
+                ]
+            });
+
+            e.target.reset();
+            addModal.classList.remove('open');
+            renderBoard();
+            showToast(`${name} (${callsign}) をボードに追加しました`);
+        });
+
+        // 初期描画
+        renderBoard();
+    </script>
+</body>
+</html>

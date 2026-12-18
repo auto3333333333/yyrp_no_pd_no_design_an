@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>署内ポータル | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.w2{grid-column:span 2}.h2r{grid-row:span 2}
+.kpi b{font-size:34px;line-height:1.2;display:block}.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+@media(max-width:900px){.b{grid-template-columns:1fr 1fr}.h2r{grid-row:auto}}@media(max-width:560px){.b{grid-template-columns:1fr}.w2{grid-column:auto}}</style>
+</head>
+<body class="">
+<header class="top"><div><h1>署内ポータル</h1><small>お知らせ・承認待ち・署の状況を一画面にまとめます</small></div><span class="sp"></span></header>
+<main class="wrap b"><div class="card kpi"><h2>勤務中</h2><b class="ok" id="k1"></b></div><div class="card kpi"><h2>署の平均評価</h2><b class="accent-t" id="k2"></b></div>
+<div class="card w2 h2r"><h2>お知らせ</h2><div class="row" style="flex-wrap:nowrap"><input type="text" id="in" placeholder="お知らせを投稿" style="flex:1;min-width:0"><button class="btn accent" id="post">投稿</button></div><div id="news"></div></div>
+<div class="card kpi"><h2>要指導</h2><b class="warn" id="k3"></b></div><div class="card kpi"><h2>承認待ち</h2><b id="k4"></b></div>
+<div class="card w2"><h2>部署ごとの平均評価</h2><div id="dep"></div></div><div class="card w2"><h2>承認待ちの申請</h2><div id="ap"></div></div></main>
+<script src="../assets/data.js"></script>
+<script>const news=['12/20 21:00 から全体訓練を行います。','無線は10コードで簡潔に報告してください。'];
+const ap=['高橋 涼: 休暇申請 (12/24)','伊藤 大輝: 単独巡回の許可','佐藤 翔太: 車両の貸出'];
+function draw(){
+ $('#k1').textContent=OFFICERS.filter(o=>o.on).length+' / '+OFFICERS.length;
+ $('#k2').textContent=(OFFICERS.reduce((s,o)=>s+avg(o),0)/OFFICERS.length).toFixed(1);
+ $('#k3').textContent=OFFICERS.filter(o=>avg(o)<3.2).length+'名';
+ $('#k4').textContent=ap.length+'件';
+ $('#news').innerHTML=news.map(n=>`<p style="padding:10px 0;border-bottom:1px solid var(--bd)">${esc(n)}</p>`).join('');
+ $('#dep').innerHTML=[...new Set(OFFICERS.map(o=>o.dept))].map(d=>{const l=OFFICERS.filter(o=>o.dept===d),a=l.reduce((s,o)=>s+avg(o),0)/l.length;return `<div class="row"><span style="width:90px">${d}</span><div class="bar" style="flex:1"><i style="width:${a*20}%"></i></div><b>${a.toFixed(1)}</b></div>`}).join('');
+ $('#ap').innerHTML=ap.map((a,i)=>`<div class="row" style="margin-bottom:6px"><span>${a}</span><span class="sp"></span><button class="btn sm accent" data-ok="${i}">承認</button></div>`).join('')||'<p class="muted">すべて処理しました</p>';
+}
+$('#post').onclick=()=>{const v=$('#in').value.trim();if(v){news.unshift(v);$('#in').value='';draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){ap.splice(+b.dataset.ok,1);draw();toast('承認しました')}});
+draw();</script>
+</body>
+</html>

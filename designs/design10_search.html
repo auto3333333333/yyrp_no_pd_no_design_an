@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>市民・車両照会端末 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.wrap{max-width:900px}.q{width:100%;font-size:20px;padding:12px 16px!important}.tabs{margin:12px 0}
+.r{margin-bottom:10px;border-left:5px solid var(--bd)}.r.w{border-left-color:var(--danger)}</style>
+</head>
+<body class="t-navy">
+<header class="top"><div><h1>市民・車両照会端末</h1><small>名前やナンバーの一部で検索します（架空データ）</small></div><span class="sp"></span></header>
+<main class="wrap"><input type="search" class="q" id="q" placeholder="例: 山田 / 46EEK"><div class="row tabs"><button class="btn on" data-k="p">市民</button><button class="btn" data-k="v">車両</button></div><div id="out"></div></main>
+<script src="../assets/data.js"></script>
+<script>const DB={p:[{n:'山田 太郎',i:'1990/04/02 生',f:'指名手配',note:'強盗の容疑。武器所持の可能性あり。'},{n:'中村 花子',i:'1995/11/20 生',f:'',note:'違反歴: 駐車違反 1件'},{n:'加藤 修',i:'1988/07/15 生',f:'免許停止',note:'速度超過の累積により免停中。'}],
+v:[{n:'46EEK572',i:'黒 / セダン / 所有者: 山田 太郎',f:'手配車両',note:'銀行付近で目撃。'},{n:'12LSA884',i:'白 / SUV / 所有者: 中村 花子',f:'',note:'問題なし'},{n:'80BRN310',i:'赤 / クーペ / 所有者: 加藤 修',f:'盗難届',note:'12/16 に届出。'}]};
+let k='p';
+function draw(){
+ const q=$('#q').value.trim().toLowerCase(),r=DB[k].filter(x=>(x.n+x.i).toLowerCase().includes(q));
+ $('#out').innerHTML=r.map(x=>`<article class="card r ${x.f?'w':''}"><div class="row"><b style="font-size:18px">${x.n}</b><span class="sp"></span><span class="pill ${x.f?'danger':'ok'}">${x.f||'問題なし'}</span></div><div class="muted">${x.i}</div><p>${x.note}</p></article>`).join('')||'<p class="muted">該当する記録はありません。</p>';
+}
+$('#q').oninput=draw;
+$$('[data-k]').forEach(b=>b.onclick=()=>{k=b.dataset.k;$$('[data-k]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+draw();</script>
+</body>
+</html>

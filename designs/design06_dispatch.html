@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>通信指令ボード | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.g{display:grid;grid-template-columns:280px minmax(0,1fr) 260px;gap:14px}
+.map{position:relative;min-height:520px;border-radius:var(--radius);border:1px solid var(--bd);overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 62px,#2c2c36 62px 72px),repeating-linear-gradient(90deg,transparent 0 92px,#2c2c36 92px 102px),#18181e}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px;border:2px solid #fff;white-space:nowrap}
+.u{background:var(--accent);color:var(--on)}.c{background:var(--danger);border-radius:6px}.c.on{outline:4px solid var(--warn)}
+@media(max-width:900px){.g{grid-template-columns:1fr}.map{min-height:360px}}</style>
+</head>
+<body class="">
+<header class="top"><div><h1>通信指令ボード</h1><small>通報を選んでから、ユニットを押すと割り当てます</small></div><span class="sp"></span></header>
+<main class="wrap g"><section><div id="calls"></div></section><section class="map" id="map"></section><section id="units"></section></main>
+<script src="../assets/data.js"></script>
+<script>const calls=[{n:'10-90 銀行強盗',p:'レギオン広場',x:46,y:42,pri:'緊急',u:[]},{n:'10-50 交通事故',p:'デル・ペロ高速',x:20,y:66,pri:'通常',u:[]},{n:'10-15 不審者',p:'ミラーパーク',x:76,y:30,pri:'通常',u:[]}];
+const pos=[[30,25],[62,70],[84,56],[15,30],[55,18],[40,80],[70,85],[90,15]];
+let sel=0;
+function draw(){
+ $('#calls').innerHTML=calls.map((c,i)=>`<button class="item ${i===sel?'on':''}" data-c="${i}"><span class="pill ${c.pri==='緊急'?'danger':'warn'}">${c.pri}</span> <b>${c.n}</b><br><span class="muted">${c.p}</span><br>対応: ${c.u.map(id=>officer(id).cs).join(', ')||'未割当'}</button>`).join('');
+ $('#map').innerHTML=calls.map((c,i)=>`<span class="pin c ${i===sel?'on':''}" style="left:${c.x}%;top:${c.y}%">${c.n.split(' ')[0]}</span>`).join('')
+  +OFFICERS.map((o,i)=>o.on?`<span class="pin u" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${o.cs}</span>`:'').join('');
+ $('#units').innerHTML=OFFICERS.filter(o=>o.on).map(o=>{const c=calls.find(c=>c.u.includes(o.id));return `<button class="item" data-u="${o.id}"><b>${o.cs}</b> ${o.name}<br><span class="${c?'warn':'ok'}">${c?'対応中: '+c.n:'待機中 (10-8)'}</span></button>`}).join('');
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]'),u=e.target.closest('[data-u]');
+ if(c){sel=+c.dataset.c;draw()}
+ if(u){const id=+u.dataset.u,had=calls[sel].u.includes(id);calls.forEach(c=>c.u=c.u.filter(x=>x!==id));if(!had)calls[sel].u.push(id);draw();toast(officer(id).cs+(had?' を解除しました':' を割り当てました'))}
+});
+draw();</script>
+</body>
+</html>

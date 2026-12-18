@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD COMMAND MDT - 上官用管理端末</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        mdt: {
+                            base: '#0B1120',
+                            panel: '#151F32',
+                            hover: '#1C2942',
+                            border: '#24344F',
+                            accent: '#3B82F6',
+                            accentHover: '#2563EB',
+                            warn: '#EF4444',
+                            ok: '#10B981',
+                            amber: '#F59E0B',
+                            text: '#F8FAFC',
+                            sub: '#94A3B8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #24344F;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B82F6;
+        }
+        /* スライダーのスタイル */
+        input[type="range"] {
+            accent-color: #3B82F6;
+        }
+        /* 微妙なMDTグリッド背景 */
+        .mdt-grid-bg {
+            background-image: radial-gradient(rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-mdt-base text-mdt-text font-sans antialiased selection:bg-mdt-accent selection:text-white overflow-hidden">
+
+    <!-- トースト通知コンテナ -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 全体3カラムレイアウト -->
+    <div class="flex h-screen w-full overflow-hidden">
+
+        <!-- 1. 左サイドバー（固定） -->
+        <aside class="w-64 flex-shrink-0 bg-mdt-panel border-r border-mdt-border flex flex-col justify-between z-20 hidden lg:flex">
+            <div>
+                <!-- ロゴ / タイトル -->
+                <div class="p-5 border-b border-mdt-border flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-mdt-accent/15 border border-mdt-accent/40 flex items-center justify-center text-mdt-accent shadow-inner">
+                        <i class="fa-solid fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold tracking-wider text-sm text-white leading-tight">LSPD COMMAND</h1>
+                        <p class="font-mono text-[11px] text-mdt-accent tracking-widest">MDT // v4.2.0</p>
+                    </div>
+                </div>
+
+                <!-- ステータスインジケータ -->
+                <div class="px-5 py-3 bg-mdt-base/50 border-b border-mdt-border flex items-center justify-between text-xs">
+                    <span class="text-mdt-sub flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-mdt-ok animate-pulse"></span>
+                        システム稼働中
+                    </span>
+                    <span class="font-mono text-mdt-sub" id="clock-display">--:--:--</span>
+                </div>
+
+                <!-- ナビゲーションメニュー -->
+                <nav class="p-3 space-y-1" id="sidebar-nav">
+                    <p class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-mdt-sub">メニュー</p>
+                    <button data-tab="roster" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-mdt-accent/15 text-mdt-accent border border-mdt-accent/30">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-users w-4 text-center"></i>
+                            隊員一覧
+                        </span>
+                        <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-mdt-accent/20 text-mdt-accent" id="nav-count-roster">6</span>
+                    </button>
+                    <button data-tab="evaluate" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-mdt-sub hover:bg-mdt-hover hover:text-white border border-transparent">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-clipboard-check w-4 text-center"></i>
+                            評価シート作成
+                        </span>
+                    </button>
+                    <button data-tab="promotion" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-mdt-sub hover:bg-mdt-hover hover:text-white border border-transparent">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-ranking-star w-4 text-center"></i>
+                            昇進審査
+                        </span>
+                        <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-mdt-amber/20 text-mdt-amber">2</span>
+                    </button>
+                    <button data-tab="logs" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-mdt-sub hover:bg-mdt-hover hover:text-white border border-transparent">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-triangle-exclamation w-4 text-center"></i>
+                            指導・警告ログ
+                        </span>
+                        <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-mdt-warn/20 text-mdt-warn" id="nav-count-warns">2</span>
+                    </button>
+
+                    <p class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-mdt-sub">システム</p>
+                    <button data-tab="settings" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-mdt-sub hover:bg-mdt-hover hover:text-white border border-transparent">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-gear w-4 text-center"></i>
+                            設定
+                        </span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- 下部：ログイン中の上官情報 -->
+            <div class="p-4 border-t border-mdt-border bg-mdt-base/40">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center font-bold text-sm border border-mdt-accent/50">
+                            黒
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-mdt-ok border-2 border-mdt-panel"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-white truncate">黒崎 誠一</p>
+                        <div class="flex items-center gap-2 text-xs text-mdt-sub">
+                            <span>副署長</span>
+                            <span class="font-mono text-mdt-accent">#102</span>
+                        </div>
+                    </div>
+                    <button onclick="showToast('シフトステータスを切り替えました', 'info')" class="text-mdt-sub hover:text-white p-1.5 rounded-lg hover:bg-mdt-hover transition-colors" title="勤務ステータス切替">
+                        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    </button>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-[11px] bg-mdt-ok/10 border border-mdt-ok/25 text-mdt-ok px-2.5 py-1 rounded">
+                    <span><i class="fa-solid fa-circle-dot mr-1.5"></i>勤務中 (10-8)</span>
+                    <span class="font-mono">HQ-02</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 2. 中央エリア -->
+        <main class="flex-1 flex flex-col min-w-0 bg-mdt-base mdt-grid-bg overflow-hidden">
+
+            <!-- モバイル用ヘッダー -->
+            <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-mdt-panel border-b border-mdt-border">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-mdt-accent text-lg"></i>
+                    <span class="font-bold text-sm tracking-wide">LSPD COMMAND MDT</span>
+                </div>
+                <div class="flex gap-1 overflow-x-auto text-xs">
+                    <button onclick="switchTab('roster')" class="px-2.5 py-1 rounded bg-mdt-accent/20 text-mdt-accent">一覧</button>
+                    <button onclick="switchTab('evaluate')" class="px-2.5 py-1 rounded bg-mdt-hover text-mdt-sub">評価</button>
+                    <button onclick="switchTab('logs')" class="px-2.5 py-1 rounded bg-mdt-hover text-mdt-sub">ログ</button>
+                </div>
+            </div>
+
+            <!-- タブコンテンツ: 隊員一覧 -->
+            <section id="tab-roster" class="tab-content flex-1 flex flex-col min-h-0">
+                <!-- ヘッダーバー -->
+                <header class="p-4 sm:p-5 border-b border-mdt-border bg-mdt-panel/70 backdrop-blur flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            隊員一覧 (Personnel Roster)
+                        </h2>
+                        <p class="text-xs text-mdt-sub mt-0.5">行をクリックすると右側のクイック詳細パネルに評価情報が表示されます。</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- 検索バー -->
+                        <div class="relative flex-1 sm:flex-initial">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-mdt-sub text-xs"></i>
+                            <input type="text" id="search-input" placeholder="名前・コールサイン検索..."
+                                class="w-full sm:w-52 bg-mdt-base border border-mdt-border rounded-lg pl-8 pr-3 py-2 text-xs text-white placeholder-mdt-sub focus:outline-none focus:border-mdt-accent transition-colors">
+                        </div>
+                        <!-- 階級フィルタ -->
+                        <select id="filter-rank" class="bg-mdt-base border border-mdt-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-mdt-accent">
+                            <option value="ALL">すべての階級</option>
+                            <option value="巡査部長">巡査部長 (Sgt)</option>
+                            <option value="上級巡査">上級巡査 (Sr. Off)</option>
+                            <option value="巡査">巡査 (Officer)</option>
+                            <option value="新人巡査">新人巡査 (Cadet)</option>
+                        </select>
+                        <!-- 部署フィルタ -->
+                        <select id="filter-dept" class="bg-mdt-base border border-mdt-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-mdt-accent">
+                            <option value="ALL">すべての部署</option>
+                            <option value="パトロール">パトロール</option>
+                            <option value="交通課">交通課</option>
+                            <option value="捜査課">捜査課</option>
+                            <option value="SWAT">SWAT</option>
+                        </select>
+                        <!-- 新規評価シートボタン -->
+                        <button onclick="switchTab('evaluate')" class="bg-mdt-accent hover:bg-mdt-accentHover text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm shadow-blue-900/50">
+                            <i class="fa-solid fa-plus"></i>
+                            新規評価シート
+                        </button>
+                    </div>
+                </header>
+
+                <!-- KPIサマリーバー -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 sm:px-5 pt-4">
+                    <div class="bg-mdt-panel border border-mdt-border rounded-lg p-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-mdt-sub">総登録隊員数</p>
+                            <p class="text-xl font-mono font-bold text-white mt-0.5" id="kpi-total">6</p>
+                        </div>
+                        <i class="fa-solid fa-id-badge text-mdt-accent/60 text-xl"></i>
+                    </div>
+                    <div class="bg-mdt-panel border border-mdt-border rounded-lg p-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-mdt-sub">現在勤務中 (10-8)</p>
+                            <p class="text-xl font-mono font-bold text-mdt-ok mt-0.5" id="kpi-onduty">4</p>
+                        </div>
+                        <i class="fa-solid fa-tower-broadcast text-mdt-ok/60 text-xl"></i>
+                    </div>
+                    <div class="bg-mdt-panel border border-mdt-border rounded-lg p-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-mdt-sub">署全体の平均スコア</p>
+                            <p class="text-xl font-mono font-bold text-white mt-0.5" id="kpi-avg">4.0</p>
+                        </div>
+                        <i class="fa-solid fa-chart-line text-mdt-accent/60 text-xl"></i>
+                    </div>
+                    <div class="bg-mdt-panel border border-mdt-border rounded-lg p-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-mdt-sub">要指導・警告対象</p>
+                            <p class="text-xl font-mono font-bold text-mdt-warn mt-0.5" id="kpi-warn">2</p>
+                        </div>
+                        <i class="fa-solid fa-triangle-exclamation text-mdt-warn/60 text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- 隊員一覧テーブル -->
+                <div class="flex-1 overflow-auto p-4 sm:p-5">
+                    <div class="bg-mdt-panel border border-mdt-border rounded-xl overflow-hidden shadow-lg">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-mdt-base/80 border-b border-mdt-border text-[11px] font-semibold text-mdt-sub uppercase tracking-wider">
+                                    <th class="py-3 px-4">コールサイン</th>
+                                    <th class="py-3 px-4">隊員名</th>
+                                    <th class="py-3 px-4">階級</th>
+                                    <th class="py-3 px-4 hidden md:table-cell">部署</th>
+                                    <th class="py-3 px-4">ステータス</th>
+                                    <th class="py-3 px-4 w-44">平均評価スコア</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roster-tbody" class="divide-y divide-mdt-border/70 text-sm">
+                                <!-- JSで描画 -->
+                            </tbody>
+                        </table>
+                        <div id="roster-empty" class="hidden py-10 text-center text-mdt-sub text-sm">
+                            <i class="fa-solid fa-folder-open text-2xl mb-2 opacity-50"></i>
+                            <p>該当する隊員が見つかりませんでした。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- タブコンテンツ: 評価シート作成 -->
+            <section id="tab-evaluate" class="tab-content hidden flex-1 flex-col min-h-0 overflow-auto">
+                <header class="p-5 border-b border-mdt-border bg-mdt-panel/70">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-mdt-accent"></i>
+                        新規評価シート作成
+                    </h2>
+                    <p class="text-xs text-mdt-sub mt-0.5">隊員の定期評価・昇進審査・指導記録を正式な評価シートとして登録します。</p>
+                </header>
+                <div class="p-5 max-w-3xl">
+                    <form id="full-eval-form" class="bg-mdt-panel border border-mdt-border rounded-xl p-6 space-y-5 shadow-lg">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-mdt-sub mb-1.5">評価対象隊員</label>
+                                <select id="eval-target-id" class="w-full bg-mdt-base border border-mdt-border rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-mdt-accent">
+                                    <!-- JSで埋める -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-mdt-sub mb-1.5">評価カテゴリ</label>
+                                <select id="eval-category" class="w-full bg-mdt-base border border-mdt-border rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-mdt-accent">
+                                    <option value="定期評価">定期評価 (Routine)</option>
+                                    <option value="昇進審査">昇進審査 (Promotion)</option>
+                                    <option value="指導・警告">指導・警告 (Warning)</option>
+                                    <option value="表彰・優秀">表彰・優秀 (Commendation)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-mdt-border pt-4">
+                            <p class="text-xs font-semibold text-mdt-sub mb-3">各評価項目スコア (1.0 〜 5.0)</p>
+                            <div class="space-y-3" id="full-eval-sliders">
+                                <!-- 5項目スライダー -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-mdt-sub mb-1.5">上官コメント・所見</label>
+                            <textarea id="eval-comment" rows="4" required placeholder="具体的な対応事例や改善点、褒賞理由などを入力してください..."
+                                class="w-full bg-mdt-base border border-mdt-border rounded-lg px-3 py-2.5 text-sm text-white placeholder-mdt-sub focus:outline-none focus:border-mdt-accent"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <label class="flex items-center gap-2 text-xs text-mdt-sub cursor-pointer">
+                                <input type="checkbox" id="eval-confidential" class="rounded bg-mdt-base border-mdt-border text-mdt-accent focus:ring-0">
+                                <span>署長・副署長のみ閲覧可（機密フラグ）</span>
+                            </label>
+                            <button type="submit" class="bg-mdt-accent hover:bg-mdt-accentHover text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                評価シートを送信
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- タブコンテンツ: 昇進審査 -->
+            <section id="tab-promotion" class="tab-content hidden flex-1 flex-col min-h-0 overflow-auto">
+                <header class="p-5 border-b border-mdt-border bg-mdt-panel/70">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-mdt-amber"></i>
+                        昇進審査キュー
+                    </h2>
+                    <p class="text-xs text-mdt-sub mt-0.5">平均スコアが高く、次階級への昇進候補として挙がっている隊員です。</p>
+                </header>
+                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4" id="promotion-list">
+                    <!-- JSで描画 -->
+                </div>
+            </section>
+
+            <!-- タブコンテンツ: 指導・警告ログ -->
+            <section id="tab-logs" class="tab-content hidden flex-1 flex-col min-h-0 overflow-auto">
+                <header class="p-5 border-b border-mdt-border bg-mdt-panel/70">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-mdt-warn"></i>
+                        指導・警告ログ
+                    </h2>
+                    <p class="text-xs text-mdt-sub mt-0.5">全隊員に対する警告・指導メモのタイムライン履歴です。</p>
+                </header>
+                <div class="p-5 space-y-3" id="warn-logs-list">
+                    <!-- JSで描画 -->
+                </div>
+            </section>
+
+            <!-- タブコンテンツ: 設定 -->
+            <section id="tab-settings" class="tab-content hidden flex-1 flex-col min-h-0 overflow-auto">
+                <header class="p-5 border-b border-mdt-border bg-mdt-panel/70">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-gear text-mdt-sub"></i>
+                        システム設定
+                    </h2>
+                </header>
+                <div class="p-5 max-w-2xl space-y-4">
+                    <div class="bg-mdt-panel border border-mdt-border rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-sm text-white">Discord Webhook 通知</h3>
+                            <p class="text-xs text-mdt-sub mt-0.5">評価シート作成時に上官専用チャンネルへ自動通知します。</p>
+                        </div>
+                        <button onclick="showToast('Discord Webhook設定を保存しました', 'ok')" class="bg-mdt-ok/20 text-mdt-ok border border-mdt-ok/40 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                            有効
+                        </button>
+                    </div>
+                    <div class="bg-mdt-panel border border-mdt-border rounded-xl p-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-sm text-white">FiveM DB 連携ステータス</h3>
+                            <p class="text-xs text-mdt-sub mt-0.5">Qbox / QBCore データベース（モック接続中）</p>
+                        </div>
+                        <span class="font-mono text-xs text-mdt-accent bg-mdt-accent/15 border border-mdt-accent/30 px-2.5 py-1 rounded">MOCK MODE</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 3. 右側パネル（クイック詳細パネル） -->
+        <aside class="w-80 xl:w-96 flex-shrink-0 bg-mdt-panel border-l border-mdt-border flex flex-col overflow-hidden z-10 hidden sm:flex">
+            <div class="p-4 border-b border-mdt-border bg-mdt-base/40 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-mdt-sub flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-mdt-accent"></i>
+                    クイック詳細パネル
+                </span>
+                <span class="font-mono text-[11px] text-mdt-sub" id="detail-badge">#---</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-5" id="detail-scroll-area">
+                <!-- プロフィール -->
+                <div class="flex items-start gap-3.5">
+                    <div id="detail-avatar" class="w-12 h-12 rounded-xl bg-mdt-base border border-mdt-border flex items-center justify-center font-bold text-lg text-mdt-accent flex-shrink-0">
+                        --
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h3 id="detail-name" class="font-bold text-base text-white truncate">隊員を選択</h3>
+                            <span id="detail-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full"></span>
+                        </div>
+                        <p class="text-xs text-mdt-sub mt-0.5">
+                            <span id="detail-rank" class="text-slate-300 font-medium">--</span> ・ <span id="detail-dept">--</span>
+                        </p>
+                        <div class="flex items-center gap-3 mt-2 text-[11px] text-mdt-sub font-mono">
+                            <span><i class="fa-solid fa-radio mr-1 text-mdt-accent"></i><span id="detail-callsign">--</span></span>
+                            <span><i class="fa-regular fa-clock mr-1"></i><span id="detail-lastlogin">--</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 総合評価スコアカード -->
+                <div class="bg-mdt-base/70 border border-mdt-border rounded-xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] text-mdt-sub">総合評価スコア (平均)</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="detail-overall-score" class="text-2xl font-mono font-bold text-white">0.0</span>
+                            <span class="text-xs font-mono text-mdt-sub">/ 5.0</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="detail-grade-pill" class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-mdt-ok/15 text-mdt-ok border border-mdt-ok/30">
+                            良好
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 評価項目ごとのバーグラフ -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-semibold text-mdt-sub uppercase tracking-wider">項目別スコア</h4>
+                    <div id="detail-metrics" class="space-y-2.5">
+                        <!-- JSで描画 -->
+                    </div>
+                </div>
+
+                <!-- クイック評価・コメント追加フォーム -->
+                <div class="bg-mdt-base/60 border border-mdt-border rounded-xl p-3.5 space-y-3">
+                    <h4 class="text-xs font-semibold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-mdt-amber"></i>
+                        クイック評価・メモ追加
+                    </h4>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-mdt-sub">評価スコア</span>
+                            <span class="font-mono font-bold text-mdt-accent" id="quick-score-val">4.0</span>
+                        </div>
+                        <input type="range" id="quick-score-slider" min="1" max="5" step="0.5" value="4" class="w-full h-1.5 bg-mdt-border rounded-lg cursor-pointer">
+                    </div>
+                    <div>
+                        <select id="quick-type" class="w-full bg-mdt-panel border border-mdt-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-mdt-accent">
+                            <option value="定期評価">定期評価</option>
+                            <option value="昇進審査">昇進審査メモ</option>
+                            <option value="指導・警告">指導・警告</option>
+                        </select>
+                    </div>
+                    <textarea id="quick-comment" rows="2" placeholder="短い所見やメモを入力..."
+                        class="w-full bg-mdt-panel border border-mdt-border rounded-lg px-2.5 py-2 text-xs text-white placeholder-mdt-sub focus:outline-none focus:border-mdt-accent resize-none"></textarea>
+                    <button id="quick-submit-btn" class="w-full bg-mdt-accent hover:bg-mdt-accentHover text-white text-xs font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        評価を追加して更新
+                    </button>
+                </div>
+
+                <!-- 過去の評価・指導メモ履歴 -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-semibold text-mdt-sub uppercase tracking-wider flex items-center justify-between">
+                        <span>履歴タイムライン</span>
+                        <span class="font-mono text-[10px]" id="detail-history-count">0件</span>
+                    </h4>
+                    <div id="detail-history" class="space-y-2.5 border-l-2 border-mdt-border pl-3 ml-1.5">
+                        <!-- JSで描画 -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // 評価項目定義
+        const METRIC_LABELS = [
+            { key: 'radio', label: '無線対応' },
+            { key: 'driving', label: '運転技術' },
+            { key: 'law', label: '法律・規定知識' },
+            { key: 'rp', label: 'RP・対応力' },
+            { key: 'teamwork', label: '協調性' }
+        ];
+
+        // リアルな日本のFiveM警察RP風モックデータ
+        let officers = [
+            {
+                id: 'off-1',
+                callsign: '1A-12',
+                badge: '#204',
+                name: '田中 健太',
+                rank: '巡査部長',
+                dept: 'パトロール',
+                status: '勤務中',
+                lastLogin: '現在オンライン',
+                metrics: { radio: 4.8, driving: 4.5, law: 4.6, rp: 4.7, teamwork: 4.9 },
+                history: [
+                    { date: '2026/12/17', type: '昇進審査', score: 4.8, by: '黒崎 誠一 (#102)', comment: '大規模強盗対応時の指揮と無線統制が非常に的確。警部補への昇進推薦可。' },
+                    { date: '2026/12/05', type: '定期評価', score: 4.6, by: '黒崎 誠一 (#102)', comment: '新人の育成にも積極的で、署内の信頼が厚い。' }
+                ]
+            },
+            {
+                id: 'off-2',
+                callsign: '2B-05',
+                badge: '#318',
+                name: '佐藤 翔太',
+                rank: '上級巡査',
+                dept: '交通課',
+                status: '勤務中',
+                lastLogin: '現在オンライン',
+                metrics: { radio: 4.1, driving: 4.9, law: 4.0, rp: 4.2, teamwork: 4.0 },
+                history: [
+                    { date: '2026/12/14', type: '定期評価', score: 4.2, by: '黒崎 誠一 (#102)', comment: '高速追跡（コード3）時のライン取りが極めて安全かつ安定している。' }
+                ]
+            },
+            {
+                id: 'off-3',
+                callsign: '1A-24',
+                badge: '#412',
+                name: '鈴木 美咲',
+                rank: '巡査',
+                dept: '捜査課',
+                status: '勤務中',
+                lastLogin: '現在オンライン',
+                metrics: { radio: 4.4, driving: 3.6, law: 4.7, rp: 4.8, teamwork: 4.3 },
+                history: [
+                    { date: '2026/12/12', type: '昇進審査', score: 4.5, by: '黒崎 誠一 (#102)', comment: '事情聴取・取り調べのRP品質が非常に高く、証拠整理も丁寧。' }
+                ]
+            },
+            {
+                id: 'off-4',
+                callsign: '3K-09',
+                badge: '#509',
+                name: '高橋 涼',
+                rank: '巡査',
+                dept: 'SWAT',
+                status: 'オフライン',
+                lastLogin: '3時間前',
+                metrics: { radio: 3.2, driving: 4.0, law: 3.1, rp: 3.0, teamwork: 3.2 },
+                history: [
+                    { date: '2026/12/16', type: '指導・警告', score: 2.5, by: '黒崎 誠一 (#102)', comment: '交戦規定（ROE）の認識不足により、発砲タイミングが早すぎる場面あり。要再講習。' },
+                    { date: '2026/11/28', type: '定期評価', score: 3.8, by: '田中 健太 (#204)', comment: 'ブリーチング動作自体は迅速。無線報告をもう少し簡潔に。' }
+                ]
+            },
+            {
+                id: 'off-5',
+                callsign: '1A-31',
+                badge: '#602',
+                name: '伊藤 大輝',
+                rank: '新人巡査',
+                dept: 'パトロール',
+                status: '要指導',
+                lastLogin: '1日前',
+                metrics: { radio: 2.5, driving: 2.8, law: 2.4, rp: 3.1, teamwork: 3.2 },
+                history: [
+                    { date: '2026/12/15', type: '指導・警告', score: 2.2, by: '田中 健太 (#204)', comment: '10コードの誤用と、単身での危険区域侵入を確認。当面は先輩隊員と2マンセル勤務を義務付ける。' }
+                ]
+            },
+            {
+                id: 'off-6',
+                callsign: '2B-14',
+                badge: '#355',
+                name: '渡辺 結衣',
+                rank: '上級巡査',
+                dept: '交通課',
+                status: '勤務中',
+                lastLogin: '現在オンライン',
+                metrics: { radio: 4.5, driving: 4.4, law: 4.3, rp: 4.6, teamwork: 4.7 },
+                history: [
+                    { date: '2026/12/10', type: '定期評価', score: 4.5, by: '黒崎 誠一 (#102)', comment: '市民対応が丁寧で苦情ゼロ。他隊員のフォローも素早い。' }
+                ]
+            }
+        ];
+
+        let selectedOfficerId = officers[0].id;
+
+        // 平均スコア算出ヘルパー
+        function calcAverage(metrics) {
+            const vals = Object.values(metrics);
+            const sum = vals.reduce((a, b) => a + b, 0);
+            return +(sum / vals.length).toFixed(1);
+        }
+
+        // スコアに応じた色クラス
+        function getScoreColor(score) {
+            if (score >= 4.2) return { bar: 'bg-mdt-ok', text: 'text-mdt-ok', badge: 'bg-mdt-ok/15 text-mdt-ok border-mdt-ok/30', label: '優秀・良好' };
+            if (score >= 3.2) return { bar: 'bg-mdt-accent', text: 'text-mdt-accent', badge: 'bg-mdt-accent/15 text-mdt-accent border-mdt-accent/30', label: '標準' };
+            return { bar: 'bg-mdt-warn', text: 'text-mdt-warn', badge: 'bg-mdt-warn/15 text-mdt-warn border-mdt-warn/30', label: '要指導' };
+        }
+
+        // ステータスバッジスタイル
+        function getStatusBadge(status) {
+            if (status === '勤務中') return 'bg-mdt-ok/15 text-mdt-ok border border-mdt-ok/30';
+            if (status === '要指導') return 'bg-mdt-warn/15 text-mdt-warn border border-mdt-warn/30';
+            return 'bg-slate-700/40 text-mdt-sub border border-slate-600/40';
+        }
+
+        // トースト通知
+        function showToast(message, type = 'ok') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                ok: 'border-mdt-ok/50 text-mdt-ok bg-mdt-panel',
+                warn: 'border-mdt-warn/50 text-mdt-warn bg-mdt-panel',
+                info: 'border-mdt-accent/50 text-mdt-accent bg-mdt-panel'
+            };
+            const icons = {
+                ok: 'fa-circle-check',
+                warn: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg border shadow-xl text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="text-white">${message}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => {
+                el.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // 時計更新
+        function updateClock() {
+            const now = new Date();
+            const str = now.toLocaleTimeString('ja-JP', { hour12: false });
+            const el = document.getElementById('clock-display');
+            if (el) el.textContent = str;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // タブ切り替え
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-mdt-accent/15 text-mdt-accent border border-mdt-accent/30';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-mdt-sub hover:bg-mdt-hover hover:text-white border border-transparent';
+                }
+            });
+
+            if (tabId === 'promotion') renderPromotionList();
+            if (tabId === 'logs') renderWarnLogs();
+            if (tabId === 'evaluate') populateEvalForm();
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // 隊員一覧テーブル描画
+        function renderRoster() {
+            const search = document.getElementById('search-input').value.trim().toLowerCase();
+            const rankFilter = document.getElementById('filter-rank').value;
+            const deptFilter = document.getElementById('filter-dept').value;
+
+            const filtered = officers.filter(o => {
+                const matchSearch = !search || o.name.toLowerCase().includes(search) || o.callsign.toLowerCase().includes(search) || o.badge.toLowerCase().includes(search);
+                const matchRank = rankFilter === 'ALL' || o.rank === rankFilter;
+                const matchDept = deptFilter === 'ALL' || o.dept === deptFilter;
+                return matchSearch && matchRank && matchDept;
+            });
+
+            const tbody = document.getElementById('roster-tbody');
+            const empty = document.getElementById('roster-empty');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                tbody.innerHTML = filtered.map(o => {
+                    const avg = calcAverage(o.metrics);
+                    const sc = getScoreColor(avg);
+                    const isSelected = o.id === selectedOfficerId;
+                    const rowClass = isSelected
+                        ? 'bg-mdt-accent/15 hover:bg-mdt-accent/20 border-l-2 border-l-mdt-accent'
+                        : 'hover:bg-mdt-hover border-l-2 border-l-transparent';
+
+                    return `
+                        <tr onclick="selectOfficer('${o.id}')" class="cursor-pointer transition-colors ${rowClass}">
+                            <td class="py-3 px-4 font-mono text-xs text-mdt-accent font-semibold">${o.callsign}</td>
+                            <td class="py-3 px-4 font-medium text-white">
+                                <div class="flex items-center gap-2">
+                                    <span>${o.name}</span>
+                                    <span class="font-mono text-[10px] text-mdt-sub">${o.badge}</span>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-slate-300">${o.rank}</td>
+                            <td class="py-3 px-4 text-xs text-mdt-sub hidden md:table-cell">${o.dept}</td>
+                            <td class="py-3 px-4">
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${getStatusBadge(o.status)}">${o.status}</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="flex-1 h-2 bg-mdt-base rounded-full overflow-hidden border border-mdt-border/60">
+                                        <div class="h-full ${sc.bar} transition-all duration-300" style="width: ${(avg / 5) * 100}%"></div>
+                                    </div>
+                                    <span class="font-mono text-xs font-semibold ${sc.text} w-14 text-right">${avg.toFixed(1)} / 5.0</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // KPI更新
+            document.getElementById('kpi-total').textContent = officers.length;
+            document.getElementById('nav-count-roster').textContent = officers.length;
+            document.getElementById('kpi-onduty').textContent = officers.filter(o => o.status === '勤務中').length;
+            const totalAvg = officers.reduce((sum, o) => sum + calcAverage(o.metrics), 0) / officers.length;
+            document.getElementById('kpi-avg').textContent = totalAvg.toFixed(1);
+            const warnCount = officers.filter(o => o.status === '要指導' || o.history.some(h => h.type === '指導・警告')).length;
+            document.getElementById('kpi-warn').textContent = warnCount;
+            document.getElementById('nav-count-warns').textContent = officers.reduce((c, o) => c + o.history.filter(h => h.type === '指導・警告').length, 0);
+        }
+
+        // 隊員選択 -> 右パネル描画
+        function selectOfficer(id) {
+            selectedOfficerId = id;
+            renderRoster();
+            renderDetailPanel();
+        }
+
+        function renderDetailPanel() {
+            const o = officers.find(item => item.id === selectedOfficerId);
+            if (!o) return;
+
+            const avg = calcAverage(o.metrics);
+            const sc = getScoreColor(avg);
+
+            document.getElementById('detail-badge').textContent = o.badge;
+            document.getElementById('detail-avatar').textContent = o.name.charAt(0);
+            document.getElementById('detail-name').textContent = o.name;
+            document.getElementById('detail-rank').textContent = o.rank;
+            document.getElementById('detail-dept').textContent = o.dept;
+            document.getElementById('detail-callsign').textContent = o.callsign;
+            document.getElementById('detail-lastlogin').textContent = o.lastLogin;
+
+            const statusBadge = document.getElementById('detail-status-badge');
+            statusBadge.textContent = o.status;
+            statusBadge.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full ${getStatusBadge(o.status)}`;
+
+            document.getElementById('detail-overall-score').textContent = avg.toFixed(1);
+            const gradePill = document.getElementById('detail-grade-pill');
+            gradePill.textContent = sc.label;
+            gradePill.className = `inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-lg border ${sc.badge}`;
+
+            // 項目別バーグラフ
+            const metricsContainer = document.getElementById('detail-metrics');
+            metricsContainer.innerHTML = METRIC_LABELS.map(m => {
+                const val = o.metrics[m.key];
+                const msc = getScoreColor(val);
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">${m.label}</span>
+                            <span class="font-mono font-semibold ${msc.text}">${val.toFixed(1)}</span>
+                        </div>
+                        <div class="h-2 bg-mdt-base rounded-full overflow-hidden border border-mdt-border/60">
+                            <div class="h-full ${msc.bar} transition-all duration-300" style="width: ${(val / 5) * 100}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 履歴タイムライン
+            const historyContainer = document.getElementById('detail-history');
+            document.getElementById('detail-history-count').textContent = `${o.history.length}件`;
+            if (o.history.length === 0) {
+                historyContainer.innerHTML = `<p class="text-xs text-mdt-sub">履歴はありません。</p>`;
+            } else {
+                historyContainer.innerHTML = o.history.map(h => {
+                    const isWarn = h.type === '指導・警告';
+                    const isPromo = h.type === '昇進審査';
+                    const dotColor = isWarn ? 'bg-mdt-warn' : isPromo ? 'bg-mdt-amber' : 'bg-mdt-accent';
+                    const tagColor = isWarn ? 'text-mdt-warn bg-mdt-warn/15' : isPromo ? 'text-mdt-amber bg-mdt-amber/15' : 'text-mdt-accent bg-mdt-accent/15';
+                    return `
+                        <div class="relative bg-mdt-base/60 border border-mdt-border rounded-lg p-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full ${dotColor} absolute -left-[19px] top-3 border-2 border-mdt-panel"></span>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${tagColor}">${h.type}</span>
+                                <span class="font-mono text-[10px] text-mdt-sub">${h.date}</span>
+                            </div>
+                            <p class="text-xs text-slate-200 leading-relaxed">${h.comment}</p>
+                            <div class="mt-1.5 flex items-center justify-between text-[10px] text-mdt-sub">
+                                <span>評価者: ${h.by}</span>
+                                <span class="font-mono text-white font-semibold">★ ${Number(h.score).toFixed(1)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // クイック評価スライダー連動
+        const quickSlider = document.getElementById('quick-score-slider');
+        const quickScoreVal = document.getElementById('quick-score-val');
+        quickSlider.addEventListener('input', () => {
+            quickScoreVal.textContent = Number(quickSlider.value).toFixed(1);
+        });
+
+        // クイック評価追加
+        document.getElementById('quick-submit-btn').addEventListener('click', () => {
+            const o = officers.find(item => item.id === selectedOfficerId);
+            if (!o) return;
+            const score = parseFloat(quickSlider.value);
+            const type = document.getElementById('quick-type').value;
+            const commentInput = document.getElementById('quick-comment');
+            const comment = commentInput.value.trim();
+
+            if (!comment) {
+                showToast('コメントを入力してください', 'warn');
+                commentInput.focus();
+                return;
+            }
+
+            // 履歴に追加
+            const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            o.history.unshift({
+                date: today,
+                type,
+                score,
+                by: '黒崎 誠一 (#102)',
+                comment
+            });
+
+            // 全項目スコアを軽く移動平均で更新（即時フィードバック演出）
+            METRIC_LABELS.forEach(m => {
+                o.metrics[m.key] = Math.min(5, Math.max(1, +((o.metrics[m.key] * 0.7 + score * 0.3).toFixed(1))));
+            });
+
+            if (type === '指導・警告' && score < 3) {
+                o.status = '要指導';
+            }
+
+            commentInput.value = '';
+            renderRoster();
+            renderDetailPanel();
+            showToast(`${o.name} の評価 (${score.toFixed(1)}) を追加しました`, 'ok');
+        });
+
+        // 新規評価シートフォームの初期化
+        function populateEvalForm() {
+            const select = document.getElementById('eval-target-id');
+            select.innerHTML = officers.map(o => `<option value="${o.id}">${o.callsign} - ${o.name} (${o.rank})</option>`).join('');
+            select.value = selectedOfficerId;
+
+            const sliders = document.getElementById('full-eval-sliders');
+            sliders.innerHTML = METRIC_LABELS.map(m => `
+                <div class="flex items-center gap-4">
+                    <span class="text-xs text-slate-300 w-28">${m.label}</span>
+                    <input type="range" name="metric_${m.key}" min="1" max="5" step="0.5" value="4"
+                        oninput="this.nextElementSibling.textContent = Number(this.value).toFixed(1)"
+                        class="flex-1 h-1.5 bg-mdt-base rounded-lg cursor-pointer">
+                    <span class="font-mono text-xs font-bold text-mdt-accent w-8 text-right">4.0</span>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('full-eval-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const targetId = document.getElementById('eval-target-id').value;
+            const o = officers.find(item => item.id === targetId);
+            if (!o) return;
+
+            const category = document.getElementById('eval-category').value;
+            const comment = document.getElementById('eval-comment').value.trim();
+
+            let sum = 0;
+            METRIC_LABELS.forEach(m => {
+                const val = parseFloat(document.querySelector(`input[name="metric_${m.key}"]`).value);
+                o.metrics[m.key] = val;
+                sum += val;
+            });
+            const avg = +(sum / METRIC_LABELS.length).toFixed(1);
+
+            const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            o.history.unshift({
+                date: today,
+                type: category,
+                score: avg,
+                by: '黒崎 誠一 (#102)',
+                comment: document.getElementById('eval-confidential').checked ? `[機密] ${comment}` : comment
+            });
+
+            document.getElementById('eval-comment').value = '';
+            selectedOfficerId = o.id;
+            renderRoster();
+            renderDetailPanel();
+            switchTab('roster');
+            showToast(`${o.name} の正式評価シートを保存しました`, 'ok');
+        });
+
+        // 昇進審査タブ描画
+        function renderPromotionList() {
+            const candidates = officers.filter(o => calcAverage(o.metrics) >= 4.2);
+            const container = document.getElementById('promotion-list');
+            container.innerHTML = candidates.map(o => {
+                const avg = calcAverage(o.metrics);
+                return `
+                    <div class="bg-mdt-panel border border-mdt-border rounded-xl p-5 flex flex-col justify-between gap-4 shadow">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="font-mono text-xs text-mdt-accent">${o.callsign} ・ ${o.badge}</p>
+                                <h3 class="text-base font-bold text-white mt-0.5">${o.name}</h3>
+                                <p class="text-xs text-mdt-sub">現階級: ${o.rank} (${o.dept})</p>
+                            </div>
+                            <span class="font-mono text-sm font-bold text-mdt-ok bg-mdt-ok/15 border border-mdt-ok/30 px-2.5 py-1 rounded-lg">
+                                ${avg.toFixed(1)} / 5.0
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-mdt-border">
+                            <button onclick="selectOfficer('${o.id}'); switchTab('roster')" class="text-xs text-mdt-sub hover:text-white transition-colors">
+                                詳細を確認 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                            <button onclick="showToast('${o.name} の昇進を承認しました（モック）', 'ok')" class="bg-mdt-ok/20 hover:bg-mdt-ok/30 text-mdt-ok border border-mdt-ok/40 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                                <i class="fa-solid fa-check mr-1"></i>昇進承認
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 指導・警告ログタブ描画
+        function renderWarnLogs() {
+            const logs = [];
+            officers.forEach(o => {
+                o.history.forEach(h => {
+                    if (h.type === '指導・警告') {
+                        logs.push({ officer: o, ...h });
+                    }
+                });
+            });
+            const container = document.getElementById('warn-logs-list');
+            container.innerHTML = logs.map(l => `
+                <div class="bg-mdt-panel border border-mdt-warn/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-semibold text-mdt-warn bg-mdt-warn/15 px-2 py-0.5 rounded">指導・警告</span>
+                            <span class="font-bold text-white">${l.officer.name} (${l.officer.callsign})</span>
+                            <span class="font-mono text-mdt-sub">${l.date}</span>
+                        </div>
+                        <p class="text-sm text-slate-200">${l.comment}</p>
+                        <p class="text-[11px] text-mdt-sub">記録者: ${l.by} ・ 評価スコア: <span class="font-mono text-mdt-warn">${Number(l.score).toFixed(1)}</span></p>
+                    </div>
+                    <button onclick="selectOfficer('${l.officer.id}'); switchTab('roster')" class="text-xs bg-mdt-base hover:bg-mdt-hover border border-mdt-border text-white px-3 py-2 rounded-lg whitespace-nowrap">
+                        隊員を開く
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 検索・フィルタイベント
+        document.getElementById('search-input').addEventListener('input', renderRoster);
+        document.getElementById('filter-rank').addEventListener('change', renderRoster);
+        document.getElementById('filter-dept').addEventListener('change', renderRoster);
+
+        // 初期描画
+        renderRoster();
+        renderDetailPanel();
+    </script>
+</body>
+</html>

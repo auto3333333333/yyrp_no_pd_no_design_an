@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Auto3">
+<title>車両・装備管理 | LSPD</title>
+<link rel="stylesheet" href="../assets/common.css">
+<style>.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.tabs{margin-bottom:12px}
+.cg .card{display:flex;flex-direction:column;gap:8px}.cg select{width:100%}</style>
+</head>
+<body class="t-slate">
+<header class="top"><div><h1>車両・装備管理</h1><small>貸出と返却、整備中の確認を行います</small></div><span class="sp"></span></header>
+<main class="wrap"><div class="row tabs" id="tabs"></div><div class="cg" id="g"></div></main>
+<script src="../assets/data.js"></script>
+<script>const G=[['車両','パトカー 01','LSPD-101',1],['車両','パトカー 02','LSPD-102',0],['車両','白バイ 01','LSPD-201',2],['車両','覆面車両','UNMARKED-7',0,true],['車両','SWAT装甲車','SWAT-01',0],['装備','テーザー銃 A','TZ-011',6],['装備','ボディカメラ 03','BC-003',0],['装備','防弾ベスト 12','BV-012',0,true],['装備','スパイクストリップ','SS-004',0]].map(([k,n,c,who,fix])=>({k,n,c,who,fix}));
+const T=['すべて','車両','装備'];let t='すべて';
+function draw(){
+ $('#tabs').innerHTML=T.map(x=>`<button class="btn ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('')+`<span class="sp"></span><span class="muted">貸出中 ${G.filter(g=>g.who).length} / 整備中 ${G.filter(g=>g.fix).length}</span>`;
+ $('#g').innerHTML=G.map((g,i)=>({g,i})).filter(({g})=>t==='すべて'||g.k===t).map(({g,i})=>`<article class="card"><div class="row"><span class="muted">${g.k}・${g.c}</span><span class="sp"></span><span class="pill ${g.fix?'warn':g.who?'accent-t':'ok'}">${g.fix?'整備中':g.who?'貸出中':'利用可'}</span></div><b style="font-size:17px">${g.n}</b>${g.fix?'<button class="btn" data-fix="'+i+'">整備完了</button>':g.who?`<span>使用者: ${officer(g.who).name}</span><button class="btn" data-ret="${i}">返却</button>`:`<select data-lend="${i}"><option value="">貸し出す隊員を選択</option>${OFFICERS.map(o=>`<option value="${o.id}">${o.name}</option>`).join('')}</select>`}</article>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t)t=d.t;else if(d.ret){G[d.ret].who=0;toast('返却しました')}else if(d.fix){G[d.fix].fix=false;toast('利用可にしました')}draw()});
+document.addEventListener('change',e=>{const i=e.target.dataset.lend;if(i!==undefined&&e.target.value){G[i].who=+e.target.value;draw();toast('貸し出しました')}});
+draw();</script>
+</body>
+</html>
